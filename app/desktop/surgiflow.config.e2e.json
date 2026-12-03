@@ -1,0 +1,8 @@
+{
+  "_comment": "DEV/E2E ONLY. Template read by tools/e2e/run-e2e.mjs, which copies it into a fresh Electron user-data dir as surgiflow.config.json. ${NODE} = node.exe running the script; ${MODE} = fake runtime mode (complete|crash); relative runtimeArgs resolve against app/desktop. The 'runtime' is test/fixtures/fake-runtime.mjs, a protocol-1 STAND-IN, not Unity (no Unity licence, no player build).",
+  "apiBaseUrl": "http://127.0.0.1:8010/api/v1",
+  "runtimePath": "${NODE}",
+  "runtimeArgs": ["test/fixtures/fake-runtime.mjs", "${MODE}"],
+  "runtimeVersion": "0.9.0-fake-runtime",
+  "settings": { "quality": "low", "locale": "en", "reducedMotion": true }
+}

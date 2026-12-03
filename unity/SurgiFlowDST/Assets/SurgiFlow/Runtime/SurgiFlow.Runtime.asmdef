@@ -1,0 +1,16 @@
+{
+  "name": "SurgiFlow.Runtime",
+  "rootNamespace": "SurgiFlow.Runtime",
+  "references": [ "SurgiFlow.Core", "glTFast" ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    { "name": "com.unity.cloud.gltfast", "expression": "", "define": "SURGIFLOW_GLTFAST" }
+  ],
+  "noEngineReferences": false
+}

@@ -1,0 +1,123 @@
+@import url("tokens.uss");
+
+/* Zone sizes: context bar 48px + session bar 56px; panel 300px when open.
+   At 1920x1080 the viewport is ~90% with no panel open and ~76% with one open. */
+
+.sf-root {
+    flex-grow: 1;
+    flex-direction: column;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--sf-text);
+    font-size: var(--sf-font-md);
+}
+
+.sf-hidden { display: none; }
+.sf-spacer { flex-grow: 1; }
+.sf-mono { -unity-font-style: bold; }
+.sf-icon { -unity-font-style: bold; margin-right: var(--sf-space-2); min-width: 16px; -unity-text-align: middle-center; }
+
+/* ---------- buttons ---------- */
+.sf-btn {
+    min-height: var(--sf-touch-target);
+    padding-top: 0; padding-right: var(--sf-space-4); padding-bottom: 0; padding-left: var(--sf-space-4);
+    margin-top: 0; margin-right: var(--sf-space-1); margin-bottom: 0; margin-left: var(--sf-space-1);
+    background-color: var(--sf-surface-alt);
+    color: var(--sf-text);
+    border-width: 2px;
+    border-color: var(--sf-border);
+    border-radius: var(--sf-radius-md);
+    font-size: var(--sf-font-md);
+    -unity-font-style: bold;
+    transition-property: background-color, border-color;
+    transition-duration: var(--sf-motion-fast);
+}
+.sf-btn:hover { background-color: var(--sf-border); }
+.sf-btn:focus { border-color: var(--sf-focus); }
+.sf-btn--primary { background-color: var(--sf-primary); color: var(--sf-on-primary); border-color: var(--sf-primary); }
+.sf-btn--primary:hover { background-color: var(--sf-primary-hover); }
+.sf-btn--critical { background-color: var(--sf-critical-bg); color: var(--sf-critical); border-color: var(--sf-critical); }
+.sf-btn--critical:focus { border-color: var(--sf-focus); }
+
+/* ---------- zone 2: context bar ---------- */
+.sf-context-bar {
+    flex-direction: row;
+    align-items: center;
+    height: 48px;
+    padding-top: 0; padding-right: var(--sf-space-2); padding-bottom: 0; padding-left: var(--sf-space-2);
+    background-color: var(--sf-surface);
+    border-bottom-width: 1px;
+    border-color: var(--sf-border);
+}
+.sf-ctx-btn { min-height: 36px; }
+.sf-ctx-btn--active { background-color: var(--sf-info-bg); border-color: var(--sf-primary); color: var(--sf-primary); }
+
+/* ---------- zone 1: viewport + contextual panel ---------- */
+.sf-middle { flex-grow: 1; flex-direction: row; }
+.sf-viewport { flex-grow: 1; background-color: rgba(0, 0, 0, 0); }
+
+.sf-panel {
+    width: 300px;
+    background-color: var(--sf-surface);
+    border-left-width: 1px;
+    border-color: var(--sf-border);
+    padding-top: var(--sf-space-4); padding-right: var(--sf-space-4); padding-bottom: var(--sf-space-4); padding-left: var(--sf-space-4);
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: var(--sf-motion-normal);
+}
+.sf-panel__title { font-size: var(--sf-font-lg); -unity-font-style: bold; margin-bottom: var(--sf-space-3); }
+.sf-panel__body { flex-grow: 1; }
+
+.sf-banners { position: absolute; top: var(--sf-space-3); left: var(--sf-space-3); right: var(--sf-space-3); }
+.sf-banner {
+    flex-direction: row;
+    align-items: center;
+    min-height: var(--sf-touch-target);
+    padding-top: var(--sf-space-2); padding-right: var(--sf-space-4); padding-bottom: var(--sf-space-2); padding-left: var(--sf-space-4);
+    margin-bottom: var(--sf-space-2);
+    border-width: 2px;
+    border-radius: var(--sf-radius-md);
+}
+.sf-banner__text { flex-grow: 1; flex-shrink: 1; white-space: normal; font-size: var(--sf-font-md); }
+.sf-banner--critical { background-color: var(--sf-critical-bg); border-color: var(--sf-critical); color: var(--sf-critical); }
+.sf-banner--info { background-color: var(--sf-info-bg); border-color: var(--sf-info); color: var(--sf-text); }
+
+/* ---------- zone 3: session bar ---------- */
+.sf-session-bar {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+    padding-top: 0; padding-right: var(--sf-space-4); padding-bottom: 0; padding-left: var(--sf-space-4);
+    background-color: var(--sf-surface);
+    border-top-width: 1px;
+    border-color: var(--sf-border);
+}
+.sf-session-bar__item { margin-right: var(--sf-space-6); font-size: var(--sf-font-md); }
+
+/* ---------- overlays / dialogs ---------- */
+.sf-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(14, 17, 20, 0.72);
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: var(--sf-motion-normal);
+}
+.sf-dialog {
+    width: 440px;
+    padding-top: var(--sf-space-6); padding-right: var(--sf-space-6); padding-bottom: var(--sf-space-6); padding-left: var(--sf-space-6);
+    background-color: var(--sf-surface);
+    border-width: 1px;
+    border-color: var(--sf-border);
+    border-radius: var(--sf-radius-lg);
+}
+.sf-dialog__title { font-size: var(--sf-font-xl); -unity-font-style: bold; margin-bottom: var(--sf-space-3); }
+.sf-dialog__text { white-space: normal; color: var(--sf-text-muted); margin-bottom: var(--sf-space-6); }
+.sf-dialog__actions { flex-direction: row; justify-content: flex-end; }
+
+/* Reduced motion: no transitions anywhere in the shell. */
+.sf-reduced-motion .sf-btn,
+.sf-reduced-motion .sf-panel,
+.sf-reduced-motion .sf-overlay { transition-duration: 0s; }

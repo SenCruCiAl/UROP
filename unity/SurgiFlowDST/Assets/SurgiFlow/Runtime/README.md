@@ -1,0 +1,39 @@
+# SurgiFlow.Runtime
+
+Unity side of the desktop shell <-> player contract in `app/contracts/README.md` (sections 1 and 2).
+No simulation algorithms live here; this is plumbing, seams and the session UI.
+
+| Folder | What |
+|---|---|
+| `Ipc/` | `RuntimeArgs` (`-sf-ipc-port`, token from env `SURGIFLOW_IPC_TOKEN`, standalone when absent), `NdjsonFraming` (1 MiB lines), `IpcClient` (loopback TCP, read/write threads, main-thread `Pump`), `IpcMessages` + `Json` (hand-written writer; `data`/`state`/`summary` embedded as raw JSON) |
+| `SessionHost.cs` | hello -> welcome -> verify + load package -> ready; pause/resume/terminate/ping; heartbeat 1 s (unscaled, also while paused); checkpoint <= every 5 s (`SessionCheckpoint`: `{elapsedMs, module}`, so recovery continues the clock; unwrapped legacy state = module state, elapsed 0); on disconnect pauses and shows the connection-lost banner; quits on terminate |
+| `Content/` | `PackageManifest`, `PackageVerifier` (SHA-256 + size of every listed file, rejects unlisted files and unsafe paths, minRuntime), `PackageLoader` -> `GltfContentLoader` / `AssetBundleContentLoader` |
+| `Subsystems/` | `IProcedureModule`, `IRigidInteraction`, `IBiomechanicsSolver`, `IHapticDevice`, `ISessionRecorder` + null implementations; `SimulationComposition` wires them |
+| `UI/` | `SimulationShell.uxml/.uss`, `SimulationShellController`, generated `tokens.uss` |
+| `Tests/` | EditMode tests (`SurgiFlow.Runtime.Tests`) |
+
+## glTF
+
+`.glb` loading uses glTFast (`com.unity.cloud.gltfast`), which is **not installed**. The asmdef defines
+`SURGIFLOW_GLTFAST` only when that package is present, so the project compiles without it and
+`GltfContentLoader` throws `NotSupportedException` until it is added.
+
+## UI
+
+- **UI Toolkit** for the screen-space session shell (this folder). **uGUI is kept for world-space / AR labels**
+  attached to anatomy and instruments.
+- Zones: transparent viewport (camera renders behind), context bar (View / Anatomy / Tools / Settings, one panel at a
+  time, content supplied by the procedure module), session bar (instrument, elapsed, Pause, End). End always asks for
+  confirmation; Esc toggles pause.
+- Theme: `tokens.uss` is generated, do not edit it. Regenerate after changing `app/contracts/tokens.json`:
+  `python app/contracts/gen_uss.py`
+- Scene setup: a GameObject with `UIDocument` (Source Asset = `SimulationShell.uxml`, a PanelSettings asset with a
+  theme) + `SimulationShellController`, and a GameObject with `SessionHost` + `SimulationComposition` that references it.
+
+## Known limits
+
+- Verification hashes each file through a handle that stays open (shared read, no writers/rename) until the loader
+  returns, and rejects junctions/symlinks. Unity's own file open must allow shared read (it does for reads; confirm in
+  the Editor). glTF files that reference external URIs (`../x`, `http://`) are not yet refused (needs glTFast).
+- Release players (not Editor, not Development Build) quit when launched without the shell instead of running standalone.
+- Elapsed time after crash recovery resumes from the last checkpoint, so up to 5 s may be lost.
