@@ -1,0 +1,6 @@
+# Where the Obsidian vault lives. Only <vault>/<kb_folder> is indexed.
+vault = 'C:\Users\hp\Desktop\Projects\Oreo\vault'
+kb_folder = "Claude-KB"
+# Relative to tools/kb/
+index_dir = ".index"
+model = "BAAI/bge-small-en-v1.5"

@@ -1,0 +1,67 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="SimulationShell.uss" />
+    <!-- Icons are decorative glyphs; every control and status also carries a text label (never colour alone). -->
+    <ui:VisualElement name="sf-root" class="sf-root" picking-mode="Ignore">
+
+        <!-- Zone 2: context bar. Each button toggles ONE contextual panel; the procedure module decides which show. -->
+        <ui:VisualElement name="context-bar" class="sf-context-bar">
+            <ui:Button name="ctx-view" class="sf-btn sf-ctx-btn" text="○  View" tooltip="View options" />
+            <ui:Button name="ctx-anatomy" class="sf-btn sf-ctx-btn" text="♦  Anatomy" tooltip="Anatomy layers" />
+            <ui:Button name="ctx-tools" class="sf-btn sf-ctx-btn" text="≡  Tools" tooltip="Instruments and tools" />
+            <ui:Button name="ctx-settings" class="sf-btn sf-ctx-btn" text="☼  Settings" tooltip="Session settings" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="middle" class="sf-middle" picking-mode="Ignore">
+            <!-- Zone 1: transparent viewport. The camera renders behind the panel; clicks pass through. -->
+            <ui:VisualElement name="viewport" class="sf-viewport" picking-mode="Ignore">
+                <ui:VisualElement name="banners" class="sf-banners" picking-mode="Ignore">
+                    <ui:VisualElement name="banner-connection" class="sf-banner sf-banner--critical sf-hidden">
+                        <ui:Label class="sf-icon" text="!" />
+                        <ui:Label class="sf-banner__text" text="Connection to SurgiFlow lost. The simulation is paused." />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="banner-recovered" class="sf-banner sf-banner--info sf-hidden">
+                        <ui:Label class="sf-icon" text="i" />
+                        <ui:Label class="sf-banner__text" text="Recovered: resumed from the last checkpoint." />
+                        <ui:Button name="banner-recovered-dismiss" class="sf-btn" text="Dismiss" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="context-panel" class="sf-panel sf-hidden">
+                <ui:Label name="context-panel-title" class="sf-panel__title" text="" />
+                <ui:ScrollView name="context-panel-body" class="sf-panel__body" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Zone 3: session bar. End is always one click away here, never in a nested menu. -->
+        <ui:VisualElement name="session-bar" class="sf-session-bar">
+            <ui:Label class="sf-icon" text="→" />
+            <ui:Label name="instrument" class="sf-session-bar__item" text="No instrument" />
+            <ui:Label name="elapsed" class="sf-session-bar__item sf-mono" text="00:00" tooltip="Elapsed time" />
+            <ui:VisualElement class="sf-spacer" picking-mode="Ignore" />
+            <ui:Button name="btn-pause" class="sf-btn" text="II  Pause" />
+            <ui:Button name="btn-end" class="sf-btn sf-btn--critical" text="■  End session" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pause-overlay" class="sf-overlay sf-hidden">
+            <ui:VisualElement class="sf-dialog">
+                <ui:Label class="sf-dialog__title" text="II  Paused" />
+                <ui:Label class="sf-dialog__text" text="The simulation is stopped. Nothing changes until you resume." />
+                <ui:VisualElement class="sf-dialog__actions">
+                    <ui:Button name="btn-pause-end" class="sf-btn sf-btn--critical" text="■  End session" />
+                    <ui:Button name="btn-resume" class="sf-btn sf-btn--primary" text="►  Resume" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="confirm-end" class="sf-overlay sf-hidden">
+            <ui:VisualElement class="sf-dialog">
+                <ui:Label class="sf-dialog__title" text="!  End this session?" />
+                <ui:Label class="sf-dialog__text" text="The session record is kept, but you cannot continue this session afterwards." />
+                <ui:VisualElement class="sf-dialog__actions">
+                    <ui:Button name="btn-confirm-cancel" class="sf-btn" text="Keep working" />
+                    <ui:Button name="btn-confirm-end" class="sf-btn sf-btn--critical" text="■  End session" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

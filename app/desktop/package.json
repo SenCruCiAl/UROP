@@ -1,0 +1,16 @@
+{
+  "name": "@surgiflow/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SurgiFlow desktop local services (Unity launcher, IPC, package cache, sync) + thin Electron shell",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "start": "electron shell/main.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "45.3.4"
+  }
+}

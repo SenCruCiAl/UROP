@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SurgiFlow simulation package manifest",
+  "type": "object",
+  "required": ["schema", "id", "version", "title", "minRuntime", "entry", "files", "validation", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "title": { "type": "string", "minLength": 1 },
+    "anatomicalRegion": { "type": "string" },
+    "procedureCategory": { "type": "string" },
+    "minRuntime": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "entry": {
+      "type": "object",
+      "required": ["kind", "path"],
+      "properties": {
+        "kind": { "enum": ["gltf", "assetbundle"] },
+        "path": { "type": "string" }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "size", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "description": "Forward-slash relative path. No '..' segments, no leading '/', no drive letter, no backslash." },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0 },
+          "kind": { "enum": ["model", "texture", "environment", "animation", "config", "assetbundle", "other"] }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["draft", "internal-review", "clinician-reviewed"] },
+        "reviewedBy": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "notes": { "type": "string" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["tool"],
+      "properties": {
+        "tool": { "type": "string" },
+        "toolVersion": { "type": "string" },
+        "sourceFile": { "type": "string" },
+        "sourceCommit": { "type": "string" }
+      }
+    }
+  }
+}
