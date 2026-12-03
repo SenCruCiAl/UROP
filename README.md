@@ -1,65 +1,78 @@
-# SurgiFlow Twin — UROP Project
+# SurgiFlow — UROP Project
 
-**Real-time operating-room Digital Surgical Twins (DSTs) with adaptive AR prompts**
+**Digital Surgical Twins (DSTs) with adaptive AR guidance, and a desktop platform to deliver them**
 
 ## About
-The aim of this project is to build **Digital Surgical Twins (DSTs)**, called *SurgiFlow*. A DST is a live
-virtual copy of the patient's anatomy, the surgical instruments and the state of the procedure, updated in
-real time from the operator's actions. An **Augmented Reality (AR)** layer on top gives guidance that is anchored to the anatomy and
-adapts to what the operator is doing. It follows **Azuma's three properties of AR**: it combines real and virtual content, it is
-interactive in real time, and it is registered in 3D.
+SurgiFlow builds **Digital Surgical Twins**: a live virtual copy of the patient's anatomy, the instruments and the
+state of the procedure, updated in real time from the operator's actions. An **Augmented Reality (AR)** layer adds
+guidance that is anchored to the anatomy and adapts to what the operator is doing, following Azuma's three properties
+of AR (real + virtual, interactive in real time, registered in 3D).
 
-## Introduction: root canal interactive game
-As an introduction, we built a small **interactive root canal game** in Python. You play through a
-simplified root canal procedure with the keyboard and mouse:
+The project has three parts:
 
-1. **Access opening:** drill down to the pulp chamber.
-2. **Working length:** guide a file to the root tip using an apex-locator reading.
-3. **Cleaning & shaping:** work through the file sizes and irrigate the canal.
-4. **Filling (obturation):** seal the canal.
+1. **Introductory root canal game** (Python): a 2D proof of concept.
+2. **SurgiFlow DST in Unity** (C#): the 3D root canal trainer with a digital twin and AR layer.
+3. **SurgiFlow app** (Electron + React + FastAPI): the platform that catalogues, installs, launches and records
+   Unity simulations.
 
-A live dashboard shows what is happening inside the tooth, and on-screen AR-style prompts guide the player.
-Tooth measurements come from published dental-anatomy data, so every game gives a slightly different patient.
+Simulation scores are for training only and never establish clinical competence. Clinical values without a cited
+source are marked unverified and listed in [`docs/review-queue.md`](docs/review-queue.md) for clinician review.
+
+## 1. Introductory root canal game (Python)
+A simplified root canal procedure played with keyboard and mouse: access opening, working length (apex-locator
+reading), cleaning & shaping, and filling. A live dashboard shows the inside of the tooth and AR-style prompts guide
+the player. Tooth measurements come from published dental-anatomy data, so every game is a slightly different patient.
 
 | Working length with AR guidance | Overlay drift demo (tracking lag + patient motion) |
 |---|---|
 | ![Working length](docs/images/intro_game_2_working_length.png) | ![Overlay drift](docs/images/intro_game_3_shaping_misregistered.png) |
 
-| Filling the canal | End of game |
-|---|---|
-| ![Obturation](docs/images/intro_game_4_obturation.png) | ![Result](docs/images/intro_game_5_result.png) |
-
-Code, controls and data sources: [`intro-root-canal-game/`](intro-root-canal-game/)
-
-**Play it:** open `intro-root-canal-game` and double-click `play_root_canal_game.bat`, or run:
 ```
 cd intro-root-canal-game
 pip install -r requirements.txt
 python src/main.py
 ```
+Or double-click `intro-root-canal-game/play_root_canal_game.bat`. Details: [`intro-root-canal-game/`](intro-root-canal-game/)
 
-## Main work: SurgiFlow DST in Unity (under development)
-The main project is being built in **Unity** with **C#**. The goal is a full SurgiFlow Digital Surgical Twin
-with 3D anatomy, real-time instrument tracking and AR guidance. This work is currently under process.
+## 2. SurgiFlow DST in Unity (C#)
+Project: `unity/SurgiFlowDST` (Unity **6000.6.4f1**, URP), scene `Assets/Scenes/EndoSim`.
 
-The first Unity piece is a **3D root canal trainer** (`unity/SurgiFlowDST`, scene `EndoSim`). It brings the
-introductory game into Unity:
-- a 3D tooth model generated from the same anatomy dataset
-- the digital twin of the procedure (access, working length, cleaning & shaping, filling), written in C#
-- an AR guidance layer with anatomy-anchored overlays and adaptive prompts
-- automated tests for the twin logic and the scene
+- **Endo** (`Assets/SurgiFlow/Endo`): 3D tooth generated from the anatomy dataset, the procedure twin
+  (access, working length, cleaning & shaping, filling), instrument rig, AR overlays with a tracking-error and
+  patient-motion demo, HUD and case briefing.
+- **Runtime** (`Assets/SurgiFlow/Runtime`): the seams the desktop app talks to: IPC client, signed package loader,
+  subsystem interfaces and in-simulation UI.
+- **Core** (`Assets/SurgiFlow/Core`): shared code used by the simulations.
+- **Tests:** edit-mode tests for the twin logic, play-mode smoke tests for the scene.
 
-**Open it:** in Unity Hub choose **Add → Add project from disk → `unity/SurgiFlowDST`**, open it with Unity
-**6000.6.4f1**, load `Assets/Scenes/EndoSim` and press **Play**. Press **F1** in the game for the controls.
+**Open it:** Unity Hub → Add → Add project from disk → `unity/SurgiFlowDST`, open `EndoSim`, press **Play**
+(**F1** shows the controls). If the scene is empty, run **SurgiFlow → Build Endo Scene**. More: [`unity/`](unity/)
+
+## 3. SurgiFlow app
+A desktop-first training platform. The Unity simulation runs as a separate player; the app handles everything around it.
+It contains no medical or surgical algorithms.
+
+| Folder | What it is |
+|---|---|
+| [`app/contracts/`](app/contracts/) | Single source of truth: shell ↔ Unity IPC protocol, package manifest schema, REST API shape, design tokens |
+| [`app/web/`](app/web/) | React + TypeScript UI: simulation library, details, launch readiness, sessions, management workspace |
+| [`app/desktop/`](app/desktop/) | Electron shell + Node services: Unity launcher (localhost IPC, token handshake, heartbeat, crash recovery), signed package cache and resumable downloader, offline session outbox, readiness checks |
+| [`app/backend/`](app/backend/) | FastAPI + PostgreSQL + Redis + Celery: users and roles, simulation catalogue and versions, Ed25519-signed manifests, content downloads, session records, audit log, usage counts |
+| [`app/pipeline/`](app/pipeline/) | Blender add-on (validate + export `.glb`) and packager / verifier / differ for simulation packages |
+| [`tools/e2e/`](tools/e2e/) | End-to-end run of the real shell + web UI against the real Docker backend (simulation runtime is a stand-in) |
+
+Design and architecture docs (architecture decisions, biomechanics engine evaluation, wireframes, navigation flows,
+design system, Blender-to-runtime pipeline, security review, simulation realism guide): [`docs/app/`](docs/app/)
 
 ## Research
-Background notes on surgical digital twins and how the DST will be structured are in [`docs/research/`](docs/research/).
-Clinical values that still need checking by a clinician are listed in [`docs/review-queue.md`](docs/review-queue.md).
+- [`docs/research/`](docs/research/): surgical digital twins, AR guidance, realism and academic rigour for Unity AR simulations
+- [`docs/dst-platform-architecture.md`](docs/dst-platform-architecture.md): Unity module layout
 
 ## Repository layout
 ```
-intro-root-canal-game/   Introductory root canal interactive game (Python)
-unity/SurgiFlowDST/      SurgiFlow DST in Unity / C# (under development)
-docs/research/           Research notes on surgical digital twins
-docs/images/             Screenshots
+intro-root-canal-game/   Introductory root canal game (Python)
+unity/SurgiFlowDST/      SurgiFlow DST in Unity / C#
+app/                     SurgiFlow app: contracts, web, desktop, backend, pipeline
+tools/                   End-to-end run and local tooling
+docs/                    App design docs, research notes, review queue, images
 ```
