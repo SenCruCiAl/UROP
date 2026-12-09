@@ -8,33 +8,16 @@ state of the procedure, updated in real time from the operator's actions. An **A
 guidance that is anchored to the anatomy and adapts to what the operator is doing, following Azuma's three properties
 of AR (real + virtual, interactive in real time, registered in 3D).
 
-The project has three parts:
+The project has two parts:
 
-1. **Introductory root canal game** (Python): a 2D proof of concept.
-2. **SurgiFlow DST in Unity** (C#): the 3D root canal trainer with a digital twin and AR layer.
-3. **SurgiFlow app** (Electron + React + FastAPI): the platform that catalogues, installs, launches and records
+1. **SurgiFlow DST in Unity** (C#): the 3D root canal trainer with a digital twin and AR layer.
+2. **SurgiFlow app** (Electron + React + FastAPI): the platform that catalogues, installs, launches and records
    Unity simulations.
 
 Simulation scores are for training only and never establish clinical competence. Clinical values without a cited
 source are marked unverified and listed in [`docs/review-queue.md`](docs/review-queue.md) for clinician review.
 
-## 1. Introductory root canal game (Python)
-A simplified root canal procedure played with keyboard and mouse: access opening, working length (apex-locator
-reading), cleaning & shaping, and filling. A live dashboard shows the inside of the tooth and AR-style prompts guide
-the player. Tooth measurements come from published dental-anatomy data, so every game is a slightly different patient.
-
-| Working length with AR guidance | Overlay drift demo (tracking lag + patient motion) |
-|---|---|
-| ![Working length](docs/images/intro_game_2_working_length.png) | ![Overlay drift](docs/images/intro_game_3_shaping_misregistered.png) |
-
-```
-cd intro-root-canal-game
-pip install -r requirements.txt
-python src/main.py
-```
-Or double-click `intro-root-canal-game/play_root_canal_game.bat`. Details: [`intro-root-canal-game/`](intro-root-canal-game/)
-
-## 2. SurgiFlow DST in Unity (C#)
+## 1. SurgiFlow DST in Unity (C#)
 Project: `unity/SurgiFlowDST` (Unity **6000.6.4f1**, URP), scene `Assets/Scenes/EndoSim`.
 
 - **Endo** (`Assets/SurgiFlow/Endo`): 3D tooth generated from the anatomy dataset, the procedure twin
@@ -48,7 +31,36 @@ Project: `unity/SurgiFlowDST` (Unity **6000.6.4f1**, URP), scene `Assets/Scenes/
 **Open it:** Unity Hub → Add → Add project from disk → `unity/SurgiFlowDST`, open `EndoSim`, press **Play**
 (**F1** shows the controls). If the scene is empty, run **SurgiFlow → Build Endo Scene**. More: [`unity/`](unity/)
 
-## 3. SurgiFlow app
+### Simulations (draft content)
+Six procedures built headless in Blender (`app/pipeline/blender/assets/`), packaged and signed (`content/<id>/`), and
+run by one data-driven Unity runtime: steps, instruments, interaction zones, error events and metrics come from each
+package's `procedure.json`. All geometry is illustrative and not yet clinically reviewed.
+
+| Simulation | Package | Steps |
+|---|---|---|
+| Root canal access, single-canal incisor | `endo.root-canal-access` | 4 |
+| Root canal treatment, mandibular first molar (3 canals) | `endo.mandibular-molar-rct` | 7 |
+| Laparoscopic cholecystectomy (critical view of safety) | `gi.lap-cholecystectomy` | 8 |
+| Lumbar puncture at L3-L4 | `neuro.lumbar-puncture` | 5 |
+| Laceration suturing | `skin.laceration-suturing` | 6 |
+| Peripheral IV cannulation (forearm) | `vasc.iv-cannulation-forearm` | 5 |
+
+| Molar root canal | Laparoscopic cholecystectomy | Lumbar puncture |
+|---|---|---|
+| ![Molar](docs/images/assets/molar_rct_overview.png) | ![Lap chole](docs/images/assets/lap_chole_overview.png) | ![LP](docs/images/assets/lumbar_puncture_overview.png) |
+| **Suturing** | **IV cannulation** | **Incisor root canal** |
+| ![Suturing](docs/images/assets/suturing_overview.png) | ![IV](docs/images/assets/iv_cannulation_overview.png) | ![Incisor](docs/images/assets/endo_root_canal_overview.png) |
+
+**Guidance in the runtime:** picked tool glows yellow, a green beacon marks the step target, arrows label the target
+and tool tip, ✓/✗ feedback with a mistakes counter, anatomy labels and hideable layers.
+
+| Step guidance and Tools panel | Target and tool-tip arrows |
+|---|---|
+| ![Guidance](docs/images/demo-runtime-guidance.png) | ![Arrows](docs/images/demo-runtime-arrows.png) |
+| **Anatomy labels** | **Molar root canal running** |
+| ![Labels](docs/images/demo-runtime-labels.png) | ![Molar runtime](docs/images/demo-molar-runtime.png) |
+
+## 2. SurgiFlow app
 A desktop-first training platform. The Unity simulation runs as a separate player; the app handles everything around it.
 It contains no medical or surgical algorithms.
 
@@ -64,13 +76,40 @@ It contains no medical or surgical algorithms.
 Design and architecture docs (architecture decisions, biomechanics engine evaluation, wireframes, navigation flows,
 design system, Blender-to-runtime pipeline, security review, simulation realism guide): [`docs/app/`](docs/app/)
 
+| Library | Readiness checks | Session result |
+|---|---|---|
+| ![Library](docs/images/e2e/03-complete-library.png) | ![Readiness](docs/images/e2e/06-complete-readiness.png) | ![Result](docs/images/e2e/08-complete-result.png) |
+
+### Deployment
+| Part | Where | How |
+|---|---|---|
+| Desktop app | Windows installer | `cd app/desktop && npm install && npm run dist` (bundles web UI + Unity player; see [`app/desktop/README.md`](app/desktop/README.md)) |
+| Backend | Render | [`render.yaml`](render.yaml) Blueprint: API + worker, PostgreSQL, Redis, disk |
+| Web UI | Vercel | root `app/web`, [`vercel.json`](app/web/vercel.json); set `VITE_API_BASE_URL` |
+
+The desktop app needs a reachable backend to sign in and download simulations; with the backend hosted, users
+only need the installer and an account.
+
+## Reports
+- [`docs/reports/UR2627CI100_Initial_Application_Plan.docx`](docs/reports/UR2627CI100_Initial_Application_Plan.docx): app and simulation plan
+- [`docs/reports/UR2627CI100_Application_Status.docx`](docs/reports/UR2627CI100_Application_Status.docx): what is built, with screenshots and test results
+
 ## Research
-- [`docs/research/`](docs/research/): surgical digital twins, AR guidance, realism and academic rigour for Unity AR simulations
-- [`docs/dst-platform-architecture.md`](docs/dst-platform-architecture.md): Unity module layout
+| Note | Topic |
+|---|---|
+| [`surgical-dst-landscape.md`](docs/research/surgical-dst-landscape.md) | Survey of surgical digital twins across domains |
+| [`cross-domain-architecture.md`](docs/research/cross-domain-architecture.md) | Domain-agnostic DST architecture (our synthesis) |
+| [`plan-multi-domain-dst.md`](docs/research/plan-multi-domain-dst.md) | Multi-domain DST in Unity, dental first |
+| [`claude-main-unity-ar-build-plan.md`](docs/research/claude-main-unity-ar-build-plan.md) | Build plan for the Unity AR root canal prototype |
+| [`step2-prototype-review-checklist.md`](docs/research/step2-prototype-review-checklist.md) | Review checklist for the root canal prototype |
+| [`realism-and-academic-rigour-methods.md`](docs/research/realism-and-academic-rigour-methods.md) | Realism, validity frameworks, licensed assets, regulatory framing |
+| [`dst-platform-architecture.md`](docs/dst-platform-architecture.md) | Unity module layout and the path to AR |
+| [`docs/app/10-simulation-realism-starting-guide.md`](docs/app/10-simulation-realism-starting-guide.md) | Starting guide for simulation realism |
+
+Unverified clinical values are tracked in [`docs/review-queue.md`](docs/review-queue.md).
 
 ## Repository layout
 ```
-intro-root-canal-game/   Introductory root canal game (Python)
 unity/SurgiFlowDST/      SurgiFlow DST in Unity / C#
 app/                     SurgiFlow app: contracts, web, desktop, backend, pipeline
 tools/                   End-to-end run and local tooling
