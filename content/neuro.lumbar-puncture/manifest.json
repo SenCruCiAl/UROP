@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "neuro.lumbar-puncture",
+  "version": "0.1.0",
+  "title": "Lumbar puncture L3-L4 (draft)",
+  "anatomicalRegion": "Lumbar spine (illustrative)",
+  "procedureCategory": "Neuraxial procedures",
+  "minRuntime": "0.1.0",
+  "entry": {
+    "kind": "gltf",
+    "path": "neuro.lumbar-puncture.glb"
+  },
+  "files": [
+    {
+      "path": "export-info.json",
+      "sha256": "64cc60d39a9203cd998089adad5f36a9a69e323b536be4ee2682b094c11ec1fc",
+      "size": 402,
+      "kind": "config"
+    },
+    {
+      "path": "neuro.lumbar-puncture.glb",
+      "sha256": "122cb057d7329c7f227bed14d1e09d84daf5456071ed7e8d0d93b9b543aab879",
+      "size": 205380,
+      "kind": "model"
+    },
+    {
+      "path": "procedure.json",
+      "sha256": "5d815524ca2da3510dd66834de593ffb3863eca59809323d44295eeadb778d8a",
+      "size": 8055,
+      "kind": "config"
+    },
+    {
+      "path": "provenance.json",
+      "sha256": "81102c70301f340125631aecf60406374aa0d225ff97c0d682c7717873632b5f",
+      "size": 3923,
+      "kind": "config"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "notes": "Draft, not clinically reviewed. Illustrative geometry, not imaging-derived; unverified values in docs/review-queue.md"
+  },
+  "source": {
+    "tool": "blender",
+    "toolVersion": "5.2.3 LTS",
+    "sourceFile": "sim_lumbar_puncture.blend"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "package": "neuro.lumbar-puncture",
+  "status": "draft, not clinically reviewed",
+  "geometry": "ILLUSTRATIVE block-model lumbar spine L2-L5 with layered soft tissue, not imaging-derived. Not for clinical use.",
+  "generator": "app/pipeline/blender/assets/build_sim_lumbar_puncture.py",
+  "units": "metres in the glb (+Y up, glTF); values below in mm",
+  "dimensions": {
+    "skinToLigamentumFlavum": {
+      "value": 44.0,
+      "unit": "mm",
+      "source": "Skin to ligamentum flavum 4.4 cm (BMI < 25) vs 6.4 cm (BMI > 30), ultrasound, review (search summary, PMC4147196 / related); non-obese value used"
+    },
+    "ligamentumFlavumThickness": {
+      "value": 3.1,
+      "unit": "mm",
+      "source": "Ligamentum flavum mean 3.1 mm (SD 0.8) at half-length, MRI of 21 normal lumbar spines (AJNR 2010;31(10):1813)"
+    },
+    "l3BodyWidth": {
+      "value": 45.9,
+      "unit": "mm",
+      "source": "L3 superior endplate width 45.9 +/- 4.2 mm, depth 33.3 +/- 2.8 mm; L4 width 47.7 mm, depth 33.9 mm (CT endplate morphometry, Thieme 10.1055/s-0044-1796668, search summary)"
+    },
+    "l3BodyDepth": {
+      "value": 33.3,
+      "unit": "mm",
+      "source": "L3 superior endplate width 45.9 +/- 4.2 mm, depth 33.3 +/- 2.8 mm; L4 width 47.7 mm, depth 33.9 mm (CT endplate morphometry, Thieme 10.1055/s-0044-1796668, search summary)"
+    },
+    "l4BodyWidth": {
+      "value": 47.7,
+      "unit": "mm",
+      "source": "L3 superior endplate width 45.9 +/- 4.2 mm, depth 33.3 +/- 2.8 mm; L4 width 47.7 mm, depth 33.9 mm (CT endplate morphometry, Thieme 10.1055/s-0044-1796668, search summary)"
+    },
+    "l4BodyDepth": {
+      "value": 33.9,
+      "unit": "mm",
+      "source": "L3 superior endplate width 45.9 +/- 4.2 mm, depth 33.3 +/- 2.8 mm; L4 width 47.7 mm, depth 33.9 mm (CT endplate morphometry, Thieme 10.1055/s-0044-1796668, search summary)"
+    },
+    "bodyHeight": {
+      "value": 27.0,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "discHeightL3L4": {
+      "value": 11.6,
+      "unit": "mm",
+      "source": "L3/4 disc height 11.6 +/- 1.8 mm (search summary, same CT morphometry source)"
+    },
+    "skin": {
+      "value": 2.0,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "subcutaneous": {
+      "value": 10.0,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "epiduralDepth": {
+      "value": 4.0,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "thecalSacRadius": {
+      "value": 7.5,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "duraThickness": {
+      "value": 0.3,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "needleOD": {
+      "value": 0.7,
+      "unit": "mm",
+      "source": "BD Quincke spinal needle 405256: 22G (0.70 mm) x 3.50 in (90 mm), black hub (bd.com product page)"
+    },
+    "needleLength": {
+      "value": 90.0,
+      "unit": "mm",
+      "source": "BD Quincke spinal needle 405256: 22G (0.70 mm) x 3.50 in (90 mm), black hub (bd.com product page)"
+    }
+  },
+  "triangles": {
+    "back_paraspinal_muscle_left": 12,
+    "back_paraspinal_muscle_right": 12,
+    "back_skin": 12,
+    "back_subcutaneous": 12,
+    "guide_l3_l4_entry": 96,
+    "instrument_spinal_needle_22g": 176,
+    "spine_cauda_equina": 480,
+    "spine_conus_medullaris": 120,
+    "spine_csf_subarachnoid": 240,
+    "spine_disc_l2_l3": 12,
+    "spine_disc_l3_l4": 12,
+    "spine_disc_l4_l5": 12,
+    "spine_dura_thecal_sac": 240,
+    "spine_epidural_space": 12,
+    "spine_interspinous_ligament_l2_l3": 12,
+    "spine_interspinous_ligament_l3_l4": 12,
+    "spine_interspinous_ligament_l4_l5": 12,
+    "spine_l2_vertebra": 612,
+    "spine_l3_vertebra": 612,
+    "spine_l4_vertebra": 612,
+    "spine_l5_vertebra": 612,
+    "spine_ligamentum_flavum_l2_l3": 12,
+    "spine_ligamentum_flavum_l3_l4": 12,
+    "spine_ligamentum_flavum_l4_l5": 12,
+    "spine_supraspinous_ligament": 72,
+    "total": 4040
+  },
+  "blender": "5.2.3 LTS"
+}

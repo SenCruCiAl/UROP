@@ -8,4 +8,5 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/EndoSim.unity
     guid: 0004ae8f198a9a14394206ae02a00b9e
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: c9c2cf5c1c2f4b146a469e902de6e100, type: 2}

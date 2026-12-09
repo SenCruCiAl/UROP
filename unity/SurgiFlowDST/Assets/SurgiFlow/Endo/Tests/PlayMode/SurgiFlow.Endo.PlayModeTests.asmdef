@@ -1,7 +1,7 @@
 {
   "name": "SurgiFlow.Endo.PlayModeTests",
   "rootNamespace": "SurgiFlow.Endo.Tests",
-  "references": [ "SurgiFlow.Endo", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "references": [ "SurgiFlow.Endo", "SurgiFlow.Core", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

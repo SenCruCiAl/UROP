@@ -116,6 +116,9 @@ namespace SurgiFlow.Endo
                     if (t.Stress > 70f) o.Add(new Prompt(85, $"File stress {t.Stress:F0}% - pause (release keys) or withdraw to avoid separation.", $"Stress {t.Stress:F0}%", tip, 2));
                     if (t.Debris > 60f) o.Add(new Prompt(70, $"Debris {t.Debris:F0}% - irrigate (hold I) with NaOCl.", "Irrigate", tip, 1));
                     if (t.Depth > wl + 0.3f) o.Add(new Prompt(80, "Beyond working length - withdraw.", "> WL", tip, 2));
+                    if (t.MaxDepthThisFile >= wl - 0.5f && t.FileQueue.Count == 0 && t.Cleanliness() < 0.85f)
+                        o.Add(new Prompt(33, $"Canal walls {t.Cleanliness() * 100f:F0}% clean - work the file in and out along the full length (target 85%) before obturation.",
+                                         $"Clean {t.Cleanliness() * 100f:F0}%", tip, 1));
                     if (t.MaxDepthThisFile >= wl - 0.5f)
                     {
                         if (!t.IrrigatedSinceFile) o.Add(new Prompt(35, $"#{t.FileSize} reached WL. Irrigate (I), then N for next file.", "I then N", tip));
