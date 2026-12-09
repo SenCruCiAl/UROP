@@ -1,0 +1,38 @@
+{
+  "name": "@surgiflow/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SurgiFlow desktop local services (Unity launcher, IPC, package cache, sync) + thin Electron shell",
+  "productName": "SurgiFlow",
+  "author": "SurgiFlow UROP team",
+  "main": "shell/main.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "start": "electron shell/main.mjs",
+    "dist": "node scripts/dist.mjs"
+  },
+  "build": {
+    "appId": "org.surgiflow.desktop",
+    "productName": "SurgiFlow",
+    "directories": { "output": "release" },
+    "files": ["shell/**", "src/**", "config/**", "package.json"],
+    "extraResources": [
+      { "from": "../web/dist-desktop", "to": "web" },
+      {
+        "from": "../../unity/SurgiFlowDST/Builds/Runtime",
+        "to": "runtime",
+        "filter": ["**/*", "!*_BackUpThisFolder_ButDontShipItWithYourGame/**"]
+      }
+    ],
+    "win": { "target": "nsis", "signAndEditExecutable": false },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  },
+  "devDependencies": {
+    "electron": "45.3.4",
+    "electron-builder": "26.18.0"
+  }
+}

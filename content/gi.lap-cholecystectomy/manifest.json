@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "gi.lap-cholecystectomy",
+  "version": "0.1.0",
+  "title": "Laparoscopic cholecystectomy (draft)",
+  "anatomicalRegion": "Abdomen, hepatobiliary (illustrative)",
+  "procedureCategory": "General surgery, laparoscopic",
+  "minRuntime": "0.1.0",
+  "entry": {
+    "kind": "gltf",
+    "path": "gi.lap-cholecystectomy.glb"
+  },
+  "files": [
+    {
+      "path": "export-info.json",
+      "sha256": "ba0517295603c9eb1d12dd19602b9f25dba0cff708800efbe4a74c7cadb27f32",
+      "size": 397,
+      "kind": "config"
+    },
+    {
+      "path": "gi.lap-cholecystectomy.glb",
+      "sha256": "539d442281b7df88cde3622465d8d7d969aa628efa3798e291f7b77658886ddd",
+      "size": 394308,
+      "kind": "model"
+    },
+    {
+      "path": "procedure.json",
+      "sha256": "b27278abf1f7cfa67a59b148eb0323be4b73c279cba41fac51a9d4307ff131c9",
+      "size": 10488,
+      "kind": "config"
+    },
+    {
+      "path": "provenance.json",
+      "sha256": "55096f970f5bd3d2256e7ffd60863df134b55163c411510d3e15689a46e83b47",
+      "size": 4368,
+      "kind": "config"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "notes": "Draft, not clinically reviewed. Illustrative geometry, not imaging-derived; unverified values in docs/review-queue.md"
+  },
+  "source": {
+    "tool": "blender",
+    "toolVersion": "5.2.3 LTS",
+    "sourceFile": "sim_lap_chole.blend"
+  }
+}
