@@ -17,13 +17,16 @@ SurgiFlow DST: Unity AR surgical simulations, with 3D assets built in Blender.
 - Demos published + signed on the Docker backend (port 8010); desktop app launcher `SurgiFlow Desktop App.cmd`
 - Runtime player built (`Builds/Runtime/SurgiFlowRuntime.exe` via `RuntimeSceneBuilder.BuildPlayerBatch`); mouse/keyboard instrument controls (`DesktopRigidInteraction.cs`); all 5 demos install, load and run (smoke test 2026-12-09)
 - Guidance: click-to-pick tools (yellow), green target beacon per step, ✓/✗ toasts, mistakes count + result in Tools panel; zone contact now checked directly each physics step (PhysX trigger callbacks never fired); on-screen arrows label the target (blue ▼) and tool tip (yellow ▲); anatomy part names shown by default (switch in Tools/Anatomy panels)
+- 2026-12-09: deploy config: `render.yaml` + `app/backend/scripts/render-start.sh` (backend), `app/web/vercel.json` (not deployed), electron-builder installer (`npm run dist` in `app/desktop`, bundles web UI + Unity player; unpacked build launches to login). Reports: `docs/reports/UR2627CI100_*.docx`
 ## Current step
-User trials the demos in the desktop app; tune instrument controls and camera framing from feedback
+User pushes `surgiflow-app-core` (push was blocked here), uploads the two reports to Drive
 ## Next steps
+- Deploy backend on Render (secret file + seed accounts), set real URL in `app/desktop/config/surgiflow.defaults.json`, publish demos, `npm run dist`
+- User trials the demos; tune instrument controls and camera framing
 - Needs Unity MCP: load each package, check console, test zone events
 - Replace illustrative geometry with CT/micro-CT-derived meshes where open data allows
 - Clinician review of #25-37
 ## Blockers
 - Cold first player start can exceed the shell's 10 s handshake (retry works)
-- Backend and desktop app need Docker Desktop running
+- Desktop app alone cannot run simulations: login and downloads need a reachable backend (local Docker or Render)
 - Several sources are search summaries, not full papers (see provenance.json)
