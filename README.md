@@ -80,6 +80,10 @@ design system, Blender-to-runtime pipeline, security review, simulation realism 
 |---|---|---|
 | ![Library](docs/images/e2e/03-complete-library.png) | ![Readiness](docs/images/e2e/06-complete-readiness.png) | ![Result](docs/images/e2e/08-complete-result.png) |
 
+### Run it locally
+Step-by-step Windows setup (Docker backend, publish the six simulations, build the Unity player, run the
+desktop app): **[`SETUP.md`](SETUP.md)**.
+
 ### Deployment
 | Part | Where | How |
 |---|---|---|
