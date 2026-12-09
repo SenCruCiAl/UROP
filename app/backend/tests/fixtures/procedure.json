@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "endo.molar",
+  "title": "Fixture procedure (test data, not clinical content)",
+  "validationStatus": "draft",
+  "disclaimer": "Test fixture. Not clinically reviewed.",
+  "instruments": [
+    {"id": "probe", "name": "Fixture probe", "node": "Probe",
+     "dimensions": {"length": {"value": 21, "unit": "mm", "source": "unverified"}}}
+  ],
+  "steps": [
+    {"id": "first", "title": "First step", "goal": "Reach the first goal", "instruments": ["probe"], "completeOn": "manual"},
+    {"id": "second", "title": "Second step", "goal": "Reach the second goal", "completeOn": {"event": "target-reached"}}
+  ],
+  "errors": [
+    {"id": "off-target", "name": "Off target", "definition": "Fixture error definition", "event": "off-target"}
+  ],
+  "metrics": [
+    {"id": "elapsed", "name": "Elapsed time", "unit": "s", "definition": "Wall time from first to last step"}
+  ]
+}

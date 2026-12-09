@@ -3,3 +3,4 @@ dist/
 *.local
 # src/styles/tokens.css is generated but intentionally tracked
 *.tsbuildinfo
+dist-desktop/

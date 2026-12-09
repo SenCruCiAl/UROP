@@ -8,9 +8,11 @@ import { getBridge, type ReadinessCheck } from '../../services/bridge';
 import { toError } from '../../services/errors';
 import type { SimulationDetail } from '../../services/types';
 import { UseDesktopNotice } from '../catalogue/SimulationDetailsPage';
+import { PackageInstaller } from '../catalogue/PackageInstaller';
 import { AsyncView, PageHeader } from '../shared/AsyncView';
 import { ValidationBadge } from '../shared/badges';
 import { ReadinessGate } from './ReadinessGate';
+import { ProcedureStatusBadge, ProcedureSteps } from '../catalogue/ProcedurePanel';
 import p from '../shared/page.module.css';
 
 type Readiness = { status: 'checking' } | { status: 'done'; checks: ReadinessCheck[] } | { status: 'error'; message: string };
@@ -69,6 +71,8 @@ function Prepare({ sim }: { sim: SimulationDetail }) {
     <div className={p.twoCol}>
       <Card title="Readiness check" actions={<Button size="small" icon={RefreshCw} onClick={() => void runCheck()} disabled={readiness.status === 'checking' || starting}>Run again</Button>}>
         <p className={p.muted}>Hardware, simulation assets and the runtime are checked by the desktop application before launch.</p>
+        {/* Downloads the package from the backend if missing, then re-checks, so Start is the only click needed. */}
+        <PackageInstaller simulationId={sim.id} version={version} autoInstall onInstalled={() => void runCheck()} />
         {launchError && (
           <Banner tone="critical" title="The simulation did not start">
             {launchError}
@@ -102,6 +106,13 @@ function Prepare({ sim }: { sim: SimulationDetail }) {
           <dt>Estimated</dt>
           <dd>{sim.estimatedMinutes === null ? 'Not yet estimated' : `About ${sim.estimatedMinutes} min`}</dd>
         </dl>
+        {sim.procedure && (
+          <>
+            <h3>Procedure steps</h3>
+            <ProcedureStatusBadge status={sim.procedure.validationStatus} />
+            <ProcedureSteps procedure={sim.procedure} />
+          </>
+        )}
         <ul className={p.list}>
           {sim.limitations.map((l) => (
             <li key={l}>{l}</li>

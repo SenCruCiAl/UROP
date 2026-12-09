@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using SurgiFlow.Runtime.Content;
 using SurgiFlow.Runtime.Ipc;
+using SurgiFlow.Runtime.Procedure;
 using SurgiFlow.Runtime.Subsystems;
 using SurgiFlow.Runtime.UI;
 using UnityEngine;
@@ -138,8 +139,14 @@ namespace SurgiFlow.Runtime
 
             try
             {
-                var (manifest, _) = await PackageLoader.LoadAsync(packageDir, RuntimeInfo.Version, contentRoot != null ? contentRoot : transform);
+                var (manifest, root, procedure) = await PackageLoader.LoadAsync(packageDir, RuntimeInfo.Version, contentRoot != null ? contentRoot : transform);
                 if (this == null || _ended) return; // destroyed or terminated while loading
+                if (procedure != null)
+                {
+                    var module = new DataDrivenProcedureModule(procedure, root != null ? root.transform : null);
+                    if (shell != null) module.Feedback += shell.ShowToast;
+                    composition.Use(module);
+                }
                 _client.Send(seq => OutFrames.Ready(seq, manifest.id, manifest.version));
             }
             catch (Exception e) when (e is InvalidDataException || e is NotSupportedException || e is IOException || e is UnauthorizedAccessException)

@@ -9,6 +9,7 @@ import { AsyncView, PageHeader } from '../shared/AsyncView';
 import { AvailabilityBadge, ValidationBadge } from '../shared/badges';
 import { COMPAT_LABEL, formatBytes, formatDateTime, levelLabel } from '../shared/labels';
 import { PackageInstaller } from './PackageInstaller';
+import { ProcedureOverview, ProcedureStatusBadge } from './ProcedurePanel';
 import p from '../shared/page.module.css';
 
 const assetColumns: Column<RequiredAsset>[] = [
@@ -128,7 +129,12 @@ export function SimulationDetailsPage() {
             <PageHeader
               title={sim.title}
               subtitle={`${sim.anatomicalRegion} · ${sim.procedureCategory} · ${levelLabel(sim.trainingLevel)}`}
-              actions={<AvailabilityBadge availability={sim.availability} />}
+              actions={
+                <>
+                  {sim.procedure && <ProcedureStatusBadge status={sim.procedure.validationStatus} />}
+                  <AvailabilityBadge availability={sim.availability} />
+                </>
+              }
             />
             <p>{sim.description}</p>
             {sim.validation.status !== 'clinician-reviewed' && (
@@ -145,6 +151,7 @@ export function SimulationDetailsPage() {
               onChange={setTab}
               items={[
                 { id: 'overview', label: 'Overview', content: <Overview sim={sim} /> },
+                ...(sim.procedure ? [{ id: 'procedure', label: 'Procedure', content: <ProcedureOverview procedure={sim.procedure} /> }] : []),
                 {
                   id: 'assets',
                   label: 'Required assets',

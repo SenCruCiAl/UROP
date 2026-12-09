@@ -6,15 +6,18 @@
     SF_SEED_INSTRUCTOR_EMAIL=...  SF_SEED_INSTRUCTOR_PASSWORD=...   (optional)
     SF_SEED_TRAINEE_EMAIL=...     SF_SEED_TRAINEE_PASSWORD=...      (optional)
 
-Run: python -m scripts.seed_dev   (idempotent: existing users are left untouched)
+Also adds catalogue entries (CATALOGUE) without packages; versions come from the package pipeline.
+
+Run: python -m scripts.seed_dev   (idempotent: existing users and simulations are left untouched)
 """
 import os
 import sys
 
 from app.core.config import get_settings
 from app.core.security import hash_password
-from app.db.models import Organisation, User
+from app.db.models import Organisation, Simulation, User
 from app.db.session import get_sessionmaker
+from scripts.demo_catalogue import DEMOS
 
 ACCOUNTS = {
     "ADMIN": ["org_admin", "content_manager"],
@@ -22,6 +25,23 @@ ACCOUNTS = {
     "INSTRUCTOR": ["instructor"],
     "TRAINEE": ["trainee"],
 }
+
+# Catalogue only: no clinical claims. Content managers see it at once; trainees once a version is published.
+CATALOGUE = [
+    dict(
+        id="endo.root-canal-access",
+        title="Root canal: access and canal preparation (draft)",
+        description="Step-by-step practice of access cavity and canal preparation on a single tooth model. "
+                    "Draft content: not clinically reviewed.",
+        anatomical_region="Oral cavity / tooth",
+        procedure_category="Endodontics",
+        hardware=["desktop", "AR (phone)"],  # "desktop" maps to the web compatibility list
+        interaction_modes=["Mouse and keyboard", "AR (phone)"],
+        limitations=["Draft: not clinically reviewed.", "Rigid models only; no tissue mechanics.",
+                     "Metrics are descriptive and do not assess clinical competence."],
+    ),
+    *DEMOS,  # five demo packages built in Blender (content/<id>); publish with tools/e2e/publish_package.py
+]
 
 
 def main() -> int:
@@ -52,6 +72,10 @@ def main() -> int:
             db.add(User(org_id=org.id, email=email, display_name=key.title(), roles=roles,
                         password_hash=hash_password(password)))
             print(f"created: {email} {roles}")
+        for entry in CATALOGUE:
+            if db.get(Simulation, entry["id"]) is None:
+                db.add(Simulation(org_id=org.id, **entry))
+                print(f"created simulation: {entry['id']}")
         db.commit()
     return 0
 

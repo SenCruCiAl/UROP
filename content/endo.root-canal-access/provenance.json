@@ -1,0 +1,285 @@
+{
+  "package": "endo.root-canal-access",
+  "status": "draft, not clinically reviewed",
+  "geometry": "ILLUSTRATIVE procedural geometry (solid of revolution, round cross-section), not CT/micro-CT derived. Shape functions ported from unity/.../Endo/Scripts/ToothData.cs PatientTooth using the dataset means (no random patient). Not for clinical use.",
+  "generator": "app/pipeline/blender/assets/build_endo_root_canal.py",
+  "units": "metres in the glb (+Y up, glTF); values below in mm",
+  "tooth": {
+    "type": "Maxillary central incisor (FDI 11 used as a label; side and labio-lingual shape not modelled)",
+    "canalLength": {
+      "value": 21.8,
+      "unit": "mm",
+      "source": "intro-root-canal-game/data/root_canal_anatomy.csv row 1 (Maxillary central incisor), secondary source: researchgate.net root-canal-length-of-the-anterior-upper-teeth tbl2_322572259; same values as ToothSpec.Library[0]"
+    },
+    "crownLength": {
+      "value": 10.5,
+      "unit": "mm",
+      "source": "intro-root-canal-game/data/root_canal_anatomy.csv row 1 (Maxillary central incisor), secondary source: researchgate.net root-canal-length-of-the-anterior-upper-teeth tbl2_322572259; same values as ToothSpec.Library[0]"
+    },
+    "crownWidthMesioDistal": {
+      "value": 8.5,
+      "unit": "mm",
+      "source": "intro-root-canal-game/data/root_canal_anatomy.csv row 1 (Maxillary central incisor), secondary source: researchgate.net root-canal-length-of-the-anterior-upper-teeth tbl2_322572259; same values as ToothSpec.Library[0]"
+    },
+    "apicalCurvature": {
+      "value": 5.0,
+      "unit": "deg",
+      "source": "intro-root-canal-game/data/root_canal_anatomy.csv row 1 (Maxillary central incisor), secondary source: researchgate.net root-canal-length-of-the-anterior-upper-teeth tbl2_322572259; same values as ToothSpec.Library[0]"
+    },
+    "apicalCanalDiameter": {
+      "value": 0.4,
+      "unit": "mm",
+      "source": "intro-root-canal-game/data/root_canal_anatomy.csv row 1 (Maxillary central incisor), secondary source: researchgate.net root-canal-length-of-the-anterior-upper-teeth tbl2_322572259; same values as ToothSpec.Library[0]"
+    },
+    "pulpChamberHalfWidth": {
+      "value": 1.7,
+      "unit": "mm",
+      "source": "unity/SurgiFlowDST/Assets/SurgiFlow/Endo/Scripts/ToothData.cs PatientTooth (game value, CLINICIAN-REVIEW, review-queue #2/#3)"
+    },
+    "pulpChamberRoofDepth": {
+      "value": 5.775,
+      "unit": "mm",
+      "source": "unity/SurgiFlowDST/Assets/SurgiFlow/Endo/Scripts/ToothData.cs PatientTooth (game value, CLINICIAN-REVIEW, review-queue #2/#3) (0.55 x crown length)"
+    },
+    "pulpChamberFloorDepth": {
+      "value": 12.0,
+      "unit": "mm",
+      "source": "unity/SurgiFlowDST/Assets/SurgiFlow/Endo/Scripts/ToothData.cs PatientTooth (game value, CLINICIAN-REVIEW, review-queue #2/#3) (crown length + 1.5)"
+    },
+    "canalRadiusAtFloor": {
+      "value": 0.55,
+      "unit": "mm",
+      "source": "unity/SurgiFlowDST/Assets/SurgiFlow/Endo/Scripts/ToothData.cs PatientTooth (game value, CLINICIAN-REVIEW, review-queue #2/#3)"
+    },
+    "enamelThickness": {
+      "value": "1.0 at incisal edge -> 0.15 at CEJ (linear)",
+      "unit": "mm",
+      "source": "unity/SurgiFlowDST/Assets/SurgiFlow/Endo/Scripts/ToothData.cs PatientTooth (game value, CLINICIAN-REVIEW, review-queue #2/#3)"
+    },
+    "rootTipBeyondApex": {
+      "value": 0.5,
+      "unit": "mm",
+      "source": "unity/SurgiFlowDST/Assets/SurgiFlow/Endo/Scripts/ToothData.cs PatientTooth (game value, CLINICIAN-REVIEW, review-queue #2/#3)"
+    }
+  },
+  "holder": {
+    "note": "Non-anatomical training block, not jaw or gingiva geometry",
+    "halfWidth": {
+      "value": 9.5,
+      "unit": "mm",
+      "source": "ToothModel.cs BoneHalfWidth (visual)"
+    },
+    "halfDepth": {
+      "value": 6.0,
+      "unit": "mm",
+      "source": "visual choice"
+    },
+    "topBelowIncisal": {
+      "value": 12.0,
+      "unit": "mm",
+      "source": "ToothModel.cs bone crest = crown length + 1.5 (visual)"
+    },
+    "bottomBelowIncisal": {
+      "value": 24.2,
+      "unit": "mm",
+      "source": "ToothModel.cs BoneBelowApex = apex + 2.4 (visual)"
+    }
+  },
+  "instruments": {
+    "instrument_access_bur": {
+      "origin": "tip",
+      "axis": "+Z Blender / +Y glTF from tip to shank",
+      "headDiameter": {
+        "value": 1.6,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "headLength": {
+        "value": 4.0,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "shankDiameter": {
+        "value": 1.6,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "overallLength": {
+        "value": 21.0,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "note": "Head size from EndoTwin.BurRadiusMm (game value); shank believed ISO 1797 FG 1.6 mm, not checked"
+    },
+    "instrument_kfile_15": {
+      "origin": "tip",
+      "isoSize": 15,
+      "tipDiameter": {
+        "value": 0.15,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "taper": {
+        "value": 0.02,
+        "unit": "mm/mm",
+        "source": "unverified"
+      },
+      "cuttingLength": {
+        "value": 16.0,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "lengthTipToHandle": {
+        "value": 25.0,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "handleLength": {
+        "value": 10.0,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "handleDiameter": {
+        "value": 3.2,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "flutePitch": {
+        "value": 1.6,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "note": "ISO 3630-1 convention (size/100 tip, 0.02 taper, 16 mm cutting part) as in InstrumentRig.cs; standard text not consulted. Twisted square blank and handle are visual only"
+    },
+    "instrument_gutta_percha_30": {
+      "origin": "tip",
+      "isoSize": 30,
+      "tipDiameter": {
+        "value": 0.3,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "taper": {
+        "value": 0.02,
+        "unit": "mm/mm",
+        "source": "unverified"
+      },
+      "length": {
+        "value": 28.0,
+        "unit": "mm",
+        "source": "unverified"
+      },
+      "note": "Standardised point convention (believed ISO 6877); not checked"
+    }
+  },
+  "materials": {
+    "mat_enamel": {
+      "baseColorSrgb": [
+        0.94,
+        0.92,
+        0.86
+      ],
+      "metallic": 0.0,
+      "roughnessDry": 0.35,
+      "roughnessWet": 0.12,
+      "inGlb": "dry",
+      "source": "ToothModel.EnamelBody; roughness is a visual choice, not measured optics"
+    },
+    "mat_dentin": {
+      "baseColorSrgb": [
+        0.88,
+        0.76,
+        0.52
+      ],
+      "metallic": 0.0,
+      "roughnessDry": 0.6,
+      "roughnessWet": 0.25,
+      "inGlb": "dry",
+      "source": "ToothModel.DentinOuter; roughness is a visual choice, not measured optics"
+    },
+    "mat_pulp": {
+      "baseColorSrgb": [
+        0.66,
+        0.27,
+        0.29
+      ],
+      "metallic": 0.0,
+      "roughnessDry": 0.45,
+      "roughnessWet": 0.2,
+      "inGlb": "wet",
+      "source": "ToothModel.Pulp; roughness is a visual choice, not measured optics"
+    },
+    "mat_holder_gum": {
+      "baseColorSrgb": [
+        0.78,
+        0.42,
+        0.45
+      ],
+      "metallic": 0.0,
+      "roughnessDry": 0.7,
+      "roughnessWet": 0.3,
+      "inGlb": "dry",
+      "source": "visual choice, training block; roughness is a visual choice, not measured optics"
+    },
+    "mat_steel": {
+      "baseColorSrgb": [
+        0.78,
+        0.79,
+        0.8
+      ],
+      "metallic": 1.0,
+      "roughnessDry": 0.3,
+      "roughnessWet": null,
+      "inGlb": "dry",
+      "source": "stainless steel look; roughness is a visual choice, not measured optics"
+    },
+    "mat_bur_head": {
+      "baseColorSrgb": [
+        0.82,
+        0.8,
+        0.7
+      ],
+      "metallic": 1.0,
+      "roughnessDry": 0.45,
+      "roughnessWet": null,
+      "inGlb": "dry",
+      "source": "InstrumentRig.BurHead; roughness is a visual choice, not measured optics"
+    },
+    "mat_handle_iso_15": {
+      "baseColorSrgb": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "metallic": 0.0,
+      "roughnessDry": 0.5,
+      "roughnessWet": null,
+      "inGlb": "dry",
+      "source": "ISO colour white for #15 (InstrumentRig.IsoColors, review-queue #9); roughness is a visual choice, not measured optics"
+    },
+    "mat_gutta_percha": {
+      "baseColorSrgb": [
+        0.96,
+        0.5,
+        0.28
+      ],
+      "metallic": 0.0,
+      "roughnessDry": 0.55,
+      "roughnessWet": 0.3,
+      "inGlb": "dry",
+      "source": "ToothModel.Gutta; roughness is a visual choice, not measured optics"
+    }
+  },
+  "triangles": {
+    "holder_training_block": 188,
+    "instrument_access_bur": 336,
+    "instrument_gutta_percha_30": 1856,
+    "instrument_kfile_15": 1376,
+    "tooth_11_canal": 2016,
+    "tooth_11_dentin": 7488,
+    "tooth_11_enamel": 5664,
+    "tooth_11_pulp_chamber": 192,
+    "total": 19116
+  },
+  "blender": "5.2.3 LTS"
+}

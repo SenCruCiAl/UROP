@@ -71,6 +71,11 @@ A package = one folder (or zip of it) with `manifest.json` at the root. Schema: 
   made from those objects. Incremental update = download only objects whose sha256 is not already in the cache.
 - An installed version folder contains **only** the listed files + `manifest.json` + `manifest.sig` (Unity rejects
   anything else). Shell bookkeeping lives outside it: `<cache>/installed/<id>/<version>.json`.
+- A package may contain `procedure.json` at its root (kind `config`), the procedure as data
+  (`procedure-definition.schema.json`). The backend validates it at ingest (invalid -> version `failed`, `error` names
+  `procedure.json`), stores a summary and returns it as `versions[].procedure` in `GET /simulations/{id}` (`null` if
+  absent). The backend's copy `app/backend/app/procedure-definition.schema.json` must stay identical (test enforces it).
+  The Unity step engine runs it; no procedure is hard-coded in the runtime.
 - Unity loads a package only from inside the package root passed at launch (section 1); it re-checks hashes, unlisted
   files and links, but not the Ed25519 signature (the shell's job).
 - 3D content from Blender ships as glTF 2.0 binary (`.glb`, metres, +Y up, applied transforms). Production builds may

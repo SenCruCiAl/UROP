@@ -129,6 +129,33 @@ namespace SurgiFlow.Runtime.Ipc
             return sb.ToString();
         }
 
+        /// <summary>Splits a JSON array into its elements as raw JSON text. Returns null when not a well-formed array.</summary>
+        public static List<string> ParseArray(string json)
+        {
+            if (json == null) return null;
+            try
+            {
+                int i = SkipWs(json, 0);
+                if (i >= json.Length || json[i] != '[') return null;
+                if (SkipWs(json, SkipValue(json, i)) != json.Length) return null; // validates the whole array first
+                var result = new List<string>();
+                i = SkipWs(json, i + 1);
+                if (json[i] == ']') return result;
+                while (true)
+                {
+                    int end = SkipValue(json, i);
+                    result.Add(json.Substring(i, end - i));
+                    i = SkipWs(json, end);
+                    if (json[i] == ']') return result;
+                    i = SkipWs(json, i + 1); // ','
+                }
+            }
+            catch (Exception e) when (e is IndexOutOfRangeException || e is ArgumentOutOfRangeException || e is FormatException)
+            {
+                return null;
+            }
+        }
+
         static int SkipWs(string s, int i)
         {
             while (i < s.Length && (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r')) i++;

@@ -18,5 +18,4 @@ USER app
 EXPOSE 8000
 # SIGTERM: stop accepting, give in-flight requests up to 20 s, then exit.
 # Container only reachable through the reverse proxy; trust its X-Forwarded-For for audit IPs.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*",
-     "--timeout-graceful-shutdown", "20"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*", "--timeout-graceful-shutdown", "20"]

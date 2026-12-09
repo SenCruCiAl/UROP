@@ -6,6 +6,7 @@ import io
 import json
 import os
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -30,6 +31,7 @@ from app.services import maintenance, packages  # noqa: E402
 
 PW = "correct horse battery staple"
 GLB = b"glTF-binary-test-content" * 100
+PROCEDURE = (Path(__file__).parent / "fixtures" / "procedure.json").read_bytes()
 
 
 @pytest.fixture
@@ -101,8 +103,8 @@ def make_zip(manifest_over=None, files=None, extra=None):
     manifest = {
         "schema": 1, "id": "endo.molar", "version": "1.0.0", "title": "Molar", "minRuntime": "0.1.0",
         "entry": {"kind": "gltf", "path": "models/tooth.glb"},
-        "files": [{"path": p, "sha256": hashlib.sha256(b).hexdigest(), "size": len(b), "kind": "model"}
-                  for p, b in files.items()],
+        "files": [{"path": p, "sha256": hashlib.sha256(b).hexdigest(), "size": len(b),
+                   "kind": "config" if p.endswith(".json") else "model"} for p, b in files.items()],
         "validation": {"status": "draft"}, "source": {"tool": "blender"},
     }
     manifest.update(manifest_over or {})
@@ -235,6 +237,47 @@ def test_bad_package_fails(env, kw):
     assert c.post("/api/v1/content/simulations/endo.molar/versions/1.0.0/publish", headers=h).status_code == 409
 
 
+def test_procedure_summary_stored_and_exposed(env):
+    c, h = env.client, auth(env.client, "admin@a.test")
+    publish_package(env, h, files={"models/tooth.glb": GLB, "procedure.json": PROCEDURE})
+    assert c.post("/api/v1/content/simulations/endo.molar/versions/1.0.0/publish", headers=h).status_code == 200
+    v = c.get("/api/v1/simulations/endo.molar", headers=auth(c, "trainee@a.test")).json()["versions"][0]
+    assert v["procedure"] == {
+        "title": "Fixture procedure (test data, not clinical content)",
+        "validationStatus": "draft",
+        "disclaimer": "Test fixture. Not clinically reviewed.",
+        "steps": [{"id": "first", "title": "First step", "goal": "Reach the first goal"},
+                  {"id": "second", "title": "Second step", "goal": "Reach the second goal"}],
+        "instruments": [{"id": "probe", "name": "Fixture probe"}],
+        "metrics": [{"id": "elapsed", "name": "Elapsed time", "unit": "s"}],
+        "errors": [{"id": "off-target", "name": "Off target"}],
+    }
+
+
+def test_package_without_procedure_has_null_procedure(env):
+    c, h = env.client, auth(env.client, "admin@a.test")
+    publish_package(env, h)
+    assert c.get("/api/v1/simulations/endo.molar", headers=h).json()["versions"][0]["procedure"] is None
+
+
+@pytest.mark.parametrize("bad", [
+    b"{not json",
+    json.dumps({**json.loads(PROCEDURE), "steps": []}).encode(),          # minItems 1
+    json.dumps({**json.loads(PROCEDURE), "score": 100}).encode(),         # additionalProperties false
+    json.dumps({**json.loads(PROCEDURE), "validationStatus": "approved"}).encode(),
+])
+def test_invalid_procedure_rejects_version(env, bad):
+    c, h = env.client, auth(env.client, "admin@a.test")
+    r = publish_package(env, h, files={"models/tooth.glb": GLB, "procedure.json": bad})
+    assert r.json()["status"] == "failed" and "procedure.json" in r.json()["error"]
+    assert c.post("/api/v1/content/simulations/endo.molar/versions/1.0.0/publish", headers=h).status_code == 409
+
+
+def test_procedure_schema_matches_contract():
+    root = Path(__file__).resolve().parents[2]
+    assert (root / "backend" / "app" / "procedure-definition.schema.json").read_bytes() ==         (root / "contracts" / "procedure-definition.schema.json").read_bytes()
+
+
 # --- sessions -----------------------------------------------------------------------------------
 
 def test_session_lifecycle(env):
@@ -334,6 +377,11 @@ def test_seed_creates_separate_content_manager(env, monkeypatch):
     assert seed_dev.main() == 0
     with env.SL() as db:
         assert db.scalar(select(User).where(User.email == "seed-content@a.test")).roles == ["content_manager"]
+    assert seed_dev.main() == 0  # idempotent, catalogue entry included
+    h = auth(env.client, "seed-content@a.test")
+    sim = env.client.get("/api/v1/simulations/endo.root-canal-access", headers=h).json()
+    assert sim["title"] == "Root canal: access and canal preparation (draft)" and sim["versions"] == []
+    assert sim["procedureCategory"] == "Endodontics" and "AR (phone)" in sim["hardware"]
 
 
 # --- liveness / readiness ---------------------------------------------------------------------

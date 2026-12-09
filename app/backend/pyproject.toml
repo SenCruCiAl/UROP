@@ -17,6 +17,7 @@ dependencies = [
     "pyjwt==2.15.1",
     "argon2-cffi==25.1.0",
     "cryptography==50.0.2",
+    "jsonschema==4.25.1",  # procedure.json validation at ingest
 ]
 
 [project.optional-dependencies]
@@ -28,6 +29,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["*.schema.json"]  # copy of app/contracts/procedure-definition.schema.json (test_procedure_schema_matches_contract)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

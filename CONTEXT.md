@@ -179,16 +179,56 @@ Lead re-ran: web tsc clean, vitest **21/21**, build OK; desktop **55/55**; backe
   now ignored; `getSession` makes 3 requests; error code naming mixes `_` and `-`.
 - PR not created: user's Create PR request is pending a confirmation (CLAUDE.md forbids push/gh).
 
-## Next 3 steps (saved 2026-11-19, end of session; step 1 done 2026-12-03)
+## Session 2026-12-03 (b): first simulation, root canal (user chose: root canal; desktop first, then phone AR)
 
-1. **Finish the app core:** user picks the resume model (recommended: new linked session via `resumedFromSessionId`);
-   implement it in backend, shell and web; add response schemas to the contract; fix admin/review screens, the
-   post-login `/index.html` "Page not found" and "undefined" level; close S4-12.
-2. **Real Unity in the loop:** user activates the Unity licence; run the Runtime EditMode tests; wire the scene
-   (UIDocument + SessionHost + SimulationComposition), install glTFast (close S4-11), load a Blender .glb package, and
-   re-run `tools/e2e/run-e2e.mjs` with the Unity player instead of `fake-runtime.mjs`.
-3. **First realistic simulation slice:** user + clinician fill the doc 10 spec template for one short procedure segment;
-   get one licensed CT-derived model; run the SOFA vs XPBD spike (doc 02) on it; then build the generic step engine.
+All **draft, not clinically reviewed**; tooth geometry illustrative (not CT). Lead re-ran: web tsc clean + 26/26,
+desktop 55/55, backend 103/103, pipeline 33 + 2 skipped, Unity harness 111/111.
+- Contract: `app/contracts/procedure-definition.schema.json` (procedure.json = procedure as data); README section 2.
+  Backend keeps an identical copy (`app/backend/app/procedure-definition.schema.json`, test enforces).
+- Assets: `app/pipeline/blender/assets/build_endo_root_canal.py` (Blender 5.2.3 headless) -> maxillary central incisor
+  (enamel/dentin/pulp/canal), training block, access bur, K-file 15, gutta-percha 30; 19,116 tris; previews
+  `docs/images/assets/`. Package `content/endo.root-canal-access/` v0.1.0 VALID; unverified values = review-queue #19-24.
+- **Published to the local Docker backend and signed** (Ed25519 OK; 4 steps, 3 metrics). Seed has the catalogue entry.
+  Migration 0002 adds `simulation_versions.procedure`; new dep `jsonschema==4.25.1`.
+- Web: Procedure tab + draft badge on details, steps on prep page. Dev server now uses the REAL backend via gitignored
+  `app/web/.env.development.local` (`VITE_API_MODE=http`); delete that file's line to go back to demo data.
+  Open http://localhost:5173 (needs Docker running). Logins: `SF_SEED_*` in `app/backend/.env`.
+- Unity: `Runtime/Procedure/` (ProcedureDefinition parser, StepEngine, DataDrivenProcedureModule, InteractionZone),
+  SessionHost uses it when a package has procedure.json; `Runtime/AR/ArPlacement.cs` (tap to place, pinch, 1:1 lock,
+  occlusion) behind `SURGIFLOW_ARFOUNDATION`; manifest adds glTFast 6.21.0, AR Foundation/ARCore/ARKit 6.6.2.
+  Compiles against Unity 6000.6 DLLs with AR/glTFast defines off; **Editor/device untested (licence)**.
+- Fixed: Dockerfile CMD split over two lines broke `docker compose build`.
+- **Package 0.1.1 published** (same day): schema gained optional `instruments[].tipNode`, `metrics[].compute`
+  (count | max | stepDuration) and top-level `zones` (node -> enterEvent/exitEvent; exit data has `maxDepthMm`); both
+  schema copies identical. procedure.json zones: pulp chamber -> `chamber_reached` (ends Access step); canal ->
+  `canal_entered`/`canal_exited`; new computed metric "Maximum instrument depth into the canal (mm)". Working-length
+  step changed to manual (nothing emitted `working_length_recorded`). Pipeline 33+2, backend 103/103 after the change.
+- Gaps: nothing moves the instruments yet (no mouse/touch input or haptics), so zones can't fire in practice; nothing
+  emits `perforation`/`apex_overshoot` yet (needs an apex node + dentin-exit zone); "max overshoot beyond working
+  length" stays uncomputed (no recorded working length). Versions tab shows 0 B for 0.1.0 (only latest gets a size).
+  XR Plug-in Management / URP AR background are ProjectSettings changes still to do in the Editor.
 
-Later: installer + auto-update (electron-builder, Electron fuses), mobile/tablet scope, JWT rotation, audit log
-immutability. No simulation logic before the user's procedure spec.
+## Where things stand (saved 2026-12-03, end of session)
+
+- Git: branch `surgiflow-app-core`, commit `a443c8a` (app core) is LOCAL; push was blocked by a permission rule, the
+  user ran it from the wrong folder (`C:\Users\hp`). Everything after that commit (root canal sim, zones, schema,
+  Dockerfile fix) is **uncommitted**. CLAUDE.md "Do not touch GitHub" still stands except when the user asks.
+- Running: Docker backend on 8010 (Docker Desktop must be started first); web dev server http://localhost:5173 in
+  REAL-backend mode (`app/web/.env.development.local`); launch config `.claude/launch.json` (`surgiflow-web`).
+- Root canal package `endo.root-canal-access` 0.1.1 published locally (draft). Rebuild commands: see
+  `app/pipeline/blender/assets/build_endo_root_canal.py` header / session notes; publish:
+  `app/backend/.venv/Scripts/python tools/e2e/publish_package.py content/endo.root-canal-access` (bump `--version`).
+
+## Next 3 steps (updated 2026-12-03)
+
+1. **Instrument control:** mouse/keyboard (desktop) and touch (phone AR) driving instrument tips, instrument
+   selection per step, so zones fire and steps complete; add an apex node + "tip left the tooth" zone so
+   `perforation`/`apex_overshoot` fire; record working length so overshoot can be computed (package 0.1.2).
+2. **Real Unity in the loop (needs the user to activate the Unity licence):** resolve packages, run Runtime EditMode
+   tests, wire the scene (UIDocument + SessionHost + SimulationComposition), load the root canal .glb, XR Plug-in
+   Management + URP AR background, phone build; re-run `tools/e2e/run-e2e.mjs` with the real player.
+3. **Toward medical grade:** clinician reviewer named; licensed CT/micro-CT tooth (research doc candidates); verify the
+   six unverified instrument values (review-queue #19-24); SOFA vs XPBD spike (doc 02) only if soft tissue is needed.
+
+Later: push + PR, installer + auto-update (electron-builder, Electron fuses), Unity authenticates the shell (S4-12
+rest), JWT rotation, audit log immutability, `--forwarded-allow-ips` (O2), Celery beat split before >1 worker.

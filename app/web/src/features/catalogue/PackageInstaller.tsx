@@ -22,9 +22,21 @@ const STATE_LABEL: Record<PackageProgress['state'], string> = {
 };
 
 /** Install / download a simulation package through the desktop shell (bridge.packages). */
-export function PackageInstaller({ simulationId, version }: { simulationId: string; version: string }) {
+export function PackageInstaller({ simulationId, version, autoInstall = false, onInstalled }: {
+  simulationId: string;
+  version: string;
+  /** Start the download as soon as the package is found missing (session prep). */
+  autoInstall?: boolean;
+  onInstalled?: () => void;
+}) {
   const { bridge, kind } = getBridge();
   const [state, setState] = useState<State>({ kind: 'checking' });
+
+  useEffect(() => {
+    if (state.kind === 'not-installed' && autoInstall && kind !== 'unavailable') void install();
+    if (state.kind === 'installed') onInstalled?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- react to state transitions only
+  }, [state.kind]);
 
   useEffect(() => {
     let live = true;

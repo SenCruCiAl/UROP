@@ -15,14 +15,14 @@ namespace SurgiFlow.Endo.Editor
     public static class SceneBuilder
     {
         const string SettingsDir = "Assets/Settings", ScenePath = "Assets/Scenes/EndoSim.unity";
-        const string MaterialPath = "Assets/SurgiFlow/Endo/Materials/ToothVertexColor.mat";
+        const string MaterialPath = "Assets/SurgiFlow/Endo/Materials/ToothTissue.mat";
 
         [MenuItem("SurgiFlow/Build Endo Scene")]
         public static void Build()
         {
             EnsureUrp();
             var mat = EnsureMaterial();
-            foreach (var n in new[] { "SurgiFlow/VertexColorLit", "SurgiFlow/VertexColorUnlit" }) AlwaysInclude(Shader.Find(n));
+            foreach (var n in RuntimeShaders) AlwaysInclude(Shader.Find(n));
 
             Directory.CreateDirectory("Assets/Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -57,14 +57,39 @@ namespace SurgiFlow.Endo.Editor
             EditorApplication.Exit(0);
         }
 
+        static readonly string[] RuntimeShaders =
+        {
+            "SurgiFlow/VertexColorLit", "SurgiFlow/VertexColorUnlit", "SurgiFlow/TissueRealistic", "SurgiFlow/InstrumentMetal", "SurgiFlow/Backdrop"
+        };
+
+        /// <summary>Windows player of the existing EndoSim scene (does not regenerate the scene). Output folder from
+        /// SF_BUILD_DIR, default Builds/Windows. Headless:
+        ///   Unity.exe -batchmode -quit -projectPath &lt;path&gt; -executeMethod SurgiFlow.Endo.Editor.SceneBuilder.BuildWindowsPlayer</summary>
+        [MenuItem("SurgiFlow/Build Windows Player")]
+        public static void BuildWindowsPlayer()
+        {
+            foreach (var n in RuntimeShaders) AlwaysInclude(Shader.Find(n));      // found with Shader.Find at runtime
+            string outDir = System.Environment.GetEnvironmentVariable("SF_BUILD_DIR");
+            if (string.IsNullOrEmpty(outDir)) outDir = "Builds/Windows";
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = Path.Combine(outDir, "SurgiFlowEndo.exe"),
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None,
+            });
+            Debug.Log("[SurgiFlow] Player build " + report.summary.result + " -> " + outDir);
+            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+        }
+
         static Material EnsureMaterial()
         {
             var existing = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             if (existing != null) return existing;
             Directory.CreateDirectory(Path.GetDirectoryName(MaterialPath));
-            var shader = Shader.Find("SurgiFlow/VertexColorLit");
-            if (shader == null) throw new System.Exception("Shader SurgiFlow/VertexColorLit not found (compile error in the .shader?)");
-            var m = new Material(shader) { name = "ToothVertexColor" };
+            var shader = Shader.Find("SurgiFlow/TissueRealistic");
+            if (shader == null) throw new System.Exception("Shader SurgiFlow/TissueRealistic not found (compile error in the .shader?)");
+            var m = new Material(shader) { name = "ToothTissue" };
             AssetDatabase.CreateAsset(m, MaterialPath);
             return m;
         }
