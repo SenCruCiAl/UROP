@@ -8,9 +8,9 @@ namespace SurgiFlow.Endo.Tests
 {
     public class EndoTwinTests
     {
-        static EndoTwin NewTwin(int seed = 42) => new EndoTwin(new PatientTooth(ToothSpec.Library[0], seed));
+        internal static EndoTwin NewTwin(int seed = 42) => new EndoTwin(new PatientTooth(ToothSpec.Library[0], seed));
 
-        static void DriveTo(EndoTwin t, float depth, float step = 0.25f, bool irrigate = false)
+        internal static void DriveTo(EndoTwin t, float depth, float step = 0.25f, bool irrigate = false)
         {
             int guard = 0;
             while (Mathf.Abs(depth - t.Depth) > 1e-3f && !t.IsOver && guard++ < 5000)
@@ -20,6 +20,26 @@ namespace SurgiFlow.Endo.Tests
                 t.Tick(0.05f, irrigate, false, true);
                 if (guard % 8 == 0) t.Tick(1f, irrigate, false, false);     // rest: stress decays, irrigation clears debris
             }
+        }
+
+        /// <summary>Filing motion with one file: to working length, back up to the canal orifice, and to length again.</summary>
+        internal static void FilingStrokes(EndoTwin t, float step = 0.25f)
+        {
+            DriveTo(t, t.Wl, step, true);
+            DriveTo(t, t.P.ChamberFloor + 0.5f, step, true);
+            DriveTo(t, t.Wl, step, true);
+        }
+
+        [Test] public void CleanlinessDoesNotDependOnStepSize()
+        {
+            float Run(float step)
+            {
+                var t = NewTwin(); DriveTo(t, t.P.ChamberRoof + 0.3f); t.NextStage();
+                DriveTo(t, t.P.TargetWl); t.RecordWl(); t.NextStage();
+                FilingStrokes(t, step);
+                return t.Cleanliness();
+            }
+            Assert.AreEqual(Run(0.25f), Run(0.03f), 0.02f);
         }
 
         [Test] public void SameSeedGivesSamePatient()
@@ -70,7 +90,7 @@ namespace SurgiFlow.Endo.Tests
             int guard = 0;
             while (t.Stage == Stage.Shaping && guard++ < 20)
             {
-                DriveTo(t, t.Wl, 0.25f, true);
+                FilingStrokes(t);
                 t.Tick(2f, true, false, false);                    // final irrigation
                 t.NextFile();
                 if (t.Stage == Stage.Shaping) DriveTo(t, 0f, 2f);

@@ -49,6 +49,20 @@ Optional `<userData>/surgiflow.config.json`:
 Without a public key every package install is refused (fail closed). The default key path is
 `shell/keys/package-signing.pub.pem` (not committed; ship the backend's key there).
 
+## Build the Windows installer
+
+```
+cd app/desktop
+npm install
+npm run dist          # -> release/SurgiFlow Setup <version>.exe
+```
+
+`npm run dist` builds `app/web` into `web/dist-desktop` against the backend in `config/surgiflow.defaults.json`,
+then packages the shell with that UI and the Unity player (`unity/SurgiFlowDST/Builds/Runtime`, build it first)
+as resources. The installed app reads those defaults, so a user only needs the installer and an account.
+Before building, set `apiBaseUrl` to the real Render URL (`render.yaml` at the repo root deploys the backend).
+The installer is unsigned: Windows SmartScreen shows "More info > Run anyway".
+
 ## Why the shell is thin (Tauri option)
 
 All behaviour lives in `src/` and is reached through `createServices(config).bridge`, whose shape *is* contract 4b.

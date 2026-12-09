@@ -3,6 +3,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using SurgiFlow.Runtime.Procedure;
 using UnityEngine;
 
 namespace SurgiFlow.Runtime.Content
@@ -15,8 +16,9 @@ namespace SurgiFlow.Runtime.Content
 
     public static class PackageLoader
     {
-        /// <summary>Verifies the package, then loads its entry. Throws <see cref="InvalidDataException"/> if verification fails.</summary>
-        public static async Task<(PackageManifest manifest, GameObject root)> LoadAsync(string packageDir, string runtimeVersion, Transform parent)
+        /// <summary>Verifies the package, parses its procedure.json (null when the package has none), then loads its entry.
+        /// Throws <see cref="InvalidDataException"/> if verification or the procedure definition fails.</summary>
+        public static async Task<(PackageManifest manifest, GameObject root, ProcedureDefinition procedure)> LoadAsync(string packageDir, string runtimeVersion, Transform parent)
         {
             // shortcut: verification runs on the main thread and can stall a frame on big packages; move to Task.Run if it shows in the profiler.
             // holdFiles: verified files stay locked against writers/renames until loading finishes (verify/load TOCTOU).
@@ -24,9 +26,12 @@ namespace SurgiFlow.Runtime.Content
             {
                 if (!result.Ok) throw new InvalidDataException("package rejected: " + result);
                 var m = result.Manifest;
+                // Read while the verified files are still held, so this is exactly the hashed content. Unlisted files were rejected above.
+                string procPath = Path.Combine(Path.GetFullPath(packageDir), ProcedureDefinition.FileName);
+                var procedure = File.Exists(procPath) ? ProcedureDefinition.Parse(File.ReadAllText(procPath)) : null;
                 IContentLoader loader = m.entry.kind == "gltf" ? new GltfContentLoader() : (IContentLoader)new AssetBundleContentLoader();
                 var root = await loader.LoadAsync(Path.Combine(Path.GetFullPath(packageDir), m.entry.path), parent);
-                return (m, root);
+                return (m, root, procedure);
             }
         }
     }

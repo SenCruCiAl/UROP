@@ -1,0 +1,18 @@
+{
+  "tool": "blender",
+  "toolVersion": "5.2.3 LTS",
+  "sourceFile": "sim_lap_chole.blend",
+  "collection": "gi.lap-cholecystectomy",
+  "exportedAt": "2026-12-08T19:12:17.437689+00:00",
+  "addonVersion": "0.1.0",
+  "settings": {
+    "format": "GLB",
+    "yUp": true,
+    "applyModifiers": true,
+    "units": "metres"
+  },
+  "validation": {
+    "errors": 0,
+    "warnings": 0
+  }
+}

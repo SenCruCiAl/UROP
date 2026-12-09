@@ -7,6 +7,31 @@ from app.schemas import CamelModel
 SLUG = r"^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
 
 
+class ProcedureStep(CamelModel):
+    id: str
+    title: str
+    goal: str
+
+
+class ProcedureItem(CamelModel):
+    id: str
+    name: str
+
+
+class ProcedureMetric(ProcedureItem):
+    unit: str
+
+
+class ProcedureSummary(CamelModel):
+    title: str
+    validation_status: str
+    disclaimer: str | None = None
+    steps: list[ProcedureStep]
+    instruments: list[ProcedureItem]
+    metrics: list[ProcedureMetric]
+    errors: list[ProcedureItem]
+
+
 class VersionOut(CamelModel):
     version: str
     status: str
@@ -14,6 +39,7 @@ class VersionOut(CamelModel):
     validation_status: str | None
     manifest_sha256: str | None
     error: str | None = None
+    procedure: ProcedureSummary | None = None
     created_at: datetime
     published_at: datetime | None
 

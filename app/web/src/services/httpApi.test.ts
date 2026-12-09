@@ -71,10 +71,39 @@ describe('httpApi maps backend JSON to UI types', () => {
     expect(detail.versions[0]).toMatchObject({ version: '0.1.0', minRuntime: '0.5.0', validation: { status: 'draft' } });
     expect(detail.assets).toEqual([{ path: 'a.glb', kind: 'model', sizeBytes: 10 }]);
     expect(detail.versions[0].sizeBytes).toBe(10);
+    expect(detail.procedure).toBeNull(); // backend sent no procedure
 
     const created = await httpApi.createSession({ simulationId: sim.id, version: '0.1.0', device: 'desktop' });
     expect(JSON.parse(calls.at(-1)!.body!)).toEqual({ simulationId: sim.id, version: '0.1.0', device: { kind: 'desktop' } });
     expect(created).toMatchObject({ version: '0.1.0', device: 'desktop', status: 'completed', startedAt: session.createdAt, events: [] });
+  });
+});
+
+// APP-INTEGRATION: GET /simulations/{id} carries versions[].procedure (contracts/api-responses.md).
+describe('httpApi maps the procedure summary', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+  const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const procedure = { title: 'P', validationStatus: 'draft', disclaimer: null, steps: [{ id: 'a', title: 'A', goal: 'g' }], instruments: [], metrics: [{ id: 'm', name: 'M', unit: 's' }], errors: [] };
+  const base = { id: 'endo.root-canal-access', title: 'Root canal', anatomicalRegion: null, procedureCategory: null, level: null, description: '', hardware: ['desktop', 'AR (phone)'], interactionModes: [], limitations: [] };
+  const v = (version: string, status: string, proc: unknown) => ({ version, status, minRuntime: null, validationStatus: 'draft', manifestSha256: null, procedure: proc, createdAt: '2026-12-03T00:00:00Z', publishedAt: null });
+
+  it('uses the latest published version, else the newest visible one', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      String(url).endsWith('/manifest') ? json({ files: [] })
+        : json({ ...base, latestVersion: '0.1.0', versions: [v('0.2.0', 'ready', { ...procedure, title: 'newer' }), v('0.1.0', 'published', procedure)] })));
+    const { httpApi } = await import('./httpApi');
+    const d = await httpApi.getSimulation(base.id);
+    expect(d.procedure).toEqual(procedure);
+    expect(d.versions.map((x) => x.procedure?.title)).toEqual(['newer', 'P']);
+  });
+
+  it('falls back to the newest version for content managers before publishing', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ ...base, latestVersion: null, versions: [v('0.1.0', 'ready', procedure)] })));
+    const { httpApi } = await import('./httpApi');
+    expect((await httpApi.getSimulation(base.id)).procedure).toEqual(procedure);
   });
 });
 

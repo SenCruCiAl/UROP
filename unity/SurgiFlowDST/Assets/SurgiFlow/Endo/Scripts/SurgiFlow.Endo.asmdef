@@ -1,7 +1,7 @@
 {
   "name": "SurgiFlow.Endo",
   "rootNamespace": "SurgiFlow.Endo",
-  "references": [ "Unity.InputSystem" ],
+  "references": [ "SurgiFlow.Core", "Unity.InputSystem" ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

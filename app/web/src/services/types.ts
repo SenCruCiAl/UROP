@@ -49,8 +49,20 @@ export interface SimulationSummary {
   estimatedMinutes: number | null;
 }
 
+/** Summary of the package's procedure.json (contracts/api-responses.md ProcedureSummary). Descriptive only. */
+export interface ProcedureSummary {
+  title: string;
+  validationStatus: ValidationStatus;
+  disclaimer: string | null;
+  steps: { id: string; title: string; goal: string }[];
+  instruments: { id: string; name: string }[];
+  metrics: { id: string; name: string; unit: string }[];
+  errors: { id: string; name: string }[];
+}
+
 export interface SimulationVersion {
   version: string;
+  procedure?: ProcedureSummary | null;
   releasedAt: string;
   minRuntime: string;
   sizeBytes: number;
@@ -71,6 +83,8 @@ export interface SimulationDetail extends SimulationSummary {
   limitations: string[];
   assets: RequiredAsset[];
   versions: SimulationVersion[];
+  /** Procedure of the latest published version (else the newest visible one); null/absent = none. */
+  procedure?: ProcedureSummary | null;
 }
 
 export interface SimulationFilter {

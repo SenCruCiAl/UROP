@@ -8,23 +8,28 @@ import { createServices } from '../src/services.mjs';
 import { isAppUrl, resolveAppFile } from './policy.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const WEB_ROOT = path.resolve(here, '..', '..', 'web', 'dist'); // app/web build output
+// Installed app: web UI and Unity player ship as extraResources (package.json "build"); dev: the repo folders.
+const WEB_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.resolve(here, '..', '..', 'web', 'dist');
 const APP_ORIGIN = 'app://surgiflow';
 
+const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return {}; } };
+
 // Config: <userData>/surgiflow.config.json overrides defaults. Never contains secrets.
+// The installed app falls back to config/surgiflow.defaults.json (hosted backend); dev falls back to localhost.
 function loadConfig() {
   const userData = app.getPath('userData');
-  let file = {};
-  try { file = JSON.parse(fs.readFileSync(path.join(userData, 'surgiflow.config.json'), 'utf8')); } catch { /* defaults */ }
+  const file = readJson(path.join(userData, 'surgiflow.config.json'));
+  const defaults = app.isPackaged ? readJson(path.join(here, '..', 'config', 'surgiflow.defaults.json')) : {};
+  const runtimeDir = app.isPackaged ? path.join(process.resourcesPath, 'runtime') : path.join(path.dirname(process.execPath), 'runtime');
   return {
     appVersion: app.getVersion(),
     dataDir: file.dataDir ?? path.join(userData, 'data'),
-    apiBaseUrl: file.apiBaseUrl ?? 'http://127.0.0.1:8000/api/v1',
+    apiBaseUrl: file.apiBaseUrl ?? defaults.apiBaseUrl ?? 'http://127.0.0.1:8000/api/v1',
     publicKeyFile: file.publicKeyFile, // default: env SURGIFLOW_PUBLIC_KEY_FILE, then bundled config/package-signing-public.pem
     updateChannel: file.updateChannel,
-    runtimePath: file.runtimePath ?? path.join(path.dirname(process.execPath), 'runtime', 'SurgiFlowDST.exe'),
+    runtimePath: file.runtimePath ?? path.join(runtimeDir, 'SurgiFlowRuntime.exe'),
     runtimeArgs: file.runtimeArgs, // dev/E2E only: e.g. node.exe + fake-runtime.mjs as the Unity stand-in
-    runtimeVersion: file.runtimeVersion,
+    runtimeVersion: file.runtimeVersion ?? defaults.runtimeVersion,
     settings: file.settings,
   };
 }

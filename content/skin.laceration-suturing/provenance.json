@@ -1,0 +1,89 @@
+{
+  "package": "skin.laceration-suturing",
+  "status": "draft, not clinically reviewed",
+  "geometry": "ILLUSTRATIVE flat skin layers with a lens-shaped laceration (boolean), not imaging-derived. Not for clinical use.",
+  "generator": "app/pipeline/blender/assets/build_sim_suturing.py",
+  "units": "metres in the glb (+Y up, glTF); values below in mm",
+  "dimensions": {
+    "epidermis": {
+      "value": 0.1,
+      "unit": "mm",
+      "source": "Epidermis ~100 um, 50 MHz ultrasound of anterior arm skin (search summary, PMC3897752); typical histological figure"
+    },
+    "dermis": {
+      "value": 1.6,
+      "unit": "mm",
+      "source": "Forearm dermis ~1.57-1.6 mm, very high-frequency ultrasound, Chinese adults (QIMS, qims.amegroups.org/article/view/137923)"
+    },
+    "subcutaneous": {
+      "value": 10.77,
+      "unit": "mm",
+      "source": "Arm subcutaneous tissue 10.77 +/- 5.62 mm, pooled review table (PMC6822791 Tab1); indicative only"
+    },
+    "deepBase": {
+      "value": 6.0,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "lacerationLength": {
+      "value": 30.0,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "lacerationGap": {
+      "value": 4.0,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "lacerationDepth": {
+      "value": 4.7,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "biteFromEdge": {
+      "value": 4.0,
+      "unit": "mm",
+      "source": "Bite 3-5 mm from the edge, spacing 6-8 mm (Queensland Ambulance CPP, simple interrupted suturing); bite ~3-4 mm, knots 5-10 mm apart (MSD Manual, simple interrupted sutures)"
+    },
+    "sutureSpacing": {
+      "value": 7.0,
+      "unit": "mm",
+      "source": "Bite 3-5 mm from the edge, spacing 6-8 mm (Queensland Ambulance CPP, simple interrupted suturing); bite ~3-4 mm, knots 5-10 mm apart (MSD Manual, simple interrupted sutures)"
+    },
+    "needleChord": {
+      "value": 19.0,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "needleWire": {
+      "value": 0.6,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "threadDiameter": {
+      "value": 0.18,
+      "unit": "mm",
+      "source": "unverified"
+    }
+  },
+  "triangles": {
+    "guide_bite_1_entry": 64,
+    "guide_bite_1_exit": 64,
+    "guide_bite_2_entry": 64,
+    "guide_bite_2_exit": 64,
+    "guide_bite_3_entry": 64,
+    "guide_bite_3_exit": 64,
+    "guide_bite_4_entry": 64,
+    "guide_bite_4_exit": 64,
+    "instrument_needle_holder": 1128,
+    "instrument_suture_needle_3_8": 620,
+    "instrument_suture_thread": 496,
+    "skin_deep_fascia_layer": 12,
+    "skin_dermis": 664,
+    "skin_epidermis": 314,
+    "skin_subcutaneous": 1682,
+    "skin_wound_gap": 2172,
+    "total": 7600
+  },
+  "blender": "5.2.3 LTS"
+}

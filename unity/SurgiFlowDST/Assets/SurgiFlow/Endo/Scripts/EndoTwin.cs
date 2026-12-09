@@ -125,6 +125,15 @@ namespace SurgiFlow.Endo
 
         public float FileTipRadius => FileSize / 200f;
 
+        /// <summary>Radius (mm) of the open space at sample i: the shaped canal, or the bur hole drilled from the crown,
+        /// never wider than the tooth itself. Shared by the 3D model and the simulated radiograph.</summary>
+        public float CavityRadiusAt(int i)
+        {
+            float d = P.Depths[i], r = ShapedRadius[i];
+            if (d <= AccessDepth) r = Mathf.Max(r, BurRadiusMm);
+            return Mathf.Min(r, Mathf.Max(0f, P.HalfWidth(d) - 0.08f));
+        }
+
         public float Cleanliness()
         {
             int i0 = P.Index(P.ChamberFloor), i1 = P.Index(P.TargetWl);
@@ -199,7 +208,11 @@ namespace SurgiFlow.Endo
                 float r = FileTipRadius + 0.01f * (tip - P.Depths[i]);      // ISO 0.02 taper -> radius 0.01/mm
                 ShapedRadius[i] = Mathf.Max(ShapedRadius[i], Mathf.Min(r, 0.9f));
             }
-            int j0 = P.Index(Mathf.Max(lo, P.ChamberFloor)), j1 = P.Index(Mathf.Min(hi, P.Apex));
+            // Clean each sample the file tip crosses exactly once per traversal (half-open [lo, hi)), so cleanliness depends
+            // on the strokes made, not on frame rate / step size (inclusive ranges double-counted move boundaries).
+            float from = Mathf.Max(lo, P.ChamberFloor), to = Mathf.Min(hi, P.Apex);
+            int j0 = Mathf.Max(0, Mathf.CeilToInt(from / PatientTooth.SampleStep - 1e-4f));
+            int j1 = Mathf.Min(P.Count - 1, Mathf.CeilToInt(to / PatientTooth.SampleStep - 1e-4f) - 1);
             for (int j = j0; j <= j1; j++) Cleaned[j] = Mathf.Min(1f, Cleaned[j] + 0.06f * FileSize / 15f);
         }
 

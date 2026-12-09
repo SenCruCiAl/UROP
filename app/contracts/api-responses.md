@@ -33,8 +33,21 @@ interface VersionOut {
   validationStatus: 'draft' | 'internal-review' | 'clinician-reviewed' | null;
   manifestSha256: string | null;
   error?: string | null;         // ingest failure reason
+  procedure: ProcedureSummary | null;  // null = package has no procedure.json (or not ingested yet)
   createdAt: string;
   publishedAt: string | null;
+}
+// Built at ingest from the package's root `procedure.json` (listed in manifest.files), validated against
+// procedure-definition.schema.json; an invalid procedure.json fails the version (status 'failed', error names it).
+// Descriptive only: no scores, no thresholds.
+interface ProcedureSummary {
+  title: string;
+  validationStatus: 'draft' | 'internal-review' | 'clinician-reviewed';
+  disclaimer: string | null;
+  steps: { id: string; title: string; goal: string }[];          // in order
+  instruments: { id: string; name: string }[];
+  metrics: { id: string; name: string; unit: string }[];
+  errors: { id: string; name: string }[];
 }
 
 // GET /packages/{id}/{version}/manifest -> the exact signed bytes of package-manifest.schema.json (ETag = sha256)

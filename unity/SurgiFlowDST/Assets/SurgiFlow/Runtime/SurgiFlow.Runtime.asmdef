@@ -1,7 +1,7 @@
 {
   "name": "SurgiFlow.Runtime",
   "rootNamespace": "SurgiFlow.Runtime",
-  "references": [ "SurgiFlow.Core", "glTFast" ],
+  "references": [ "SurgiFlow.Core", "glTFast", "Unity.InputSystem" ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

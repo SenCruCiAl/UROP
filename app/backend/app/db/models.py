@@ -98,6 +98,7 @@ class SimulationVersion(Base):
     manifest_sha256: Mapped[str | None] = mapped_column(String(64))
     min_runtime: Mapped[str | None] = mapped_column(String(32))
     validation_status: Mapped[str | None] = mapped_column(String(32))
+    procedure: Mapped[dict[str, Any] | None]  # summary of procedure.json (services.packages.procedure_summary)
     error: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
@@ -105,7 +106,8 @@ class SimulationVersion(Base):
     published_at: Mapped[datetime | None]
 
 
-_IMMUTABLE_AFTER_PUBLISH = ("simulation_id", "version", "status", "manifest", "manifest_sig", "manifest_sha256")
+_IMMUTABLE_AFTER_PUBLISH = ("simulation_id", "version", "status", "manifest", "manifest_sig", "manifest_sha256",
+                            "procedure")
 
 
 @event.listens_for(SimulationVersion, "before_update")

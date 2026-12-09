@@ -9,14 +9,16 @@ No simulation algorithms live here; this is plumbing, seams and the session UI.
 | `SessionHost.cs` | hello -> welcome -> verify + load package -> ready; pause/resume/terminate/ping; heartbeat 1 s (unscaled, also while paused); checkpoint <= every 5 s (`SessionCheckpoint`: `{elapsedMs, module}`, so recovery continues the clock; unwrapped legacy state = module state, elapsed 0); on disconnect pauses and shows the connection-lost banner; quits on terminate |
 | `Content/` | `PackageManifest`, `PackageVerifier` (SHA-256 + size of every listed file, rejects unlisted files and unsafe paths, minRuntime), `PackageLoader` -> `GltfContentLoader` / `AssetBundleContentLoader` |
 | `Subsystems/` | `IProcedureModule`, `IRigidInteraction`, `IBiomechanicsSolver`, `IHapticDevice`, `ISessionRecorder` + null implementations; `SimulationComposition` wires them |
+| `Procedure/` | `ProcedureDefinition` (strict parse of a package's `procedure.json`), `StepEngine` (plain C# step engine: steps, errors, generic metrics, checkpoint, summary; no score), `DataDrivenProcedureModule` (`IProcedureModule` used when the package has `procedure.json`; Tools/Anatomy panels), `InteractionZone` (trigger built from a named glTF node, emits data-configured events) |
+| `AR/` | `ArPlacement` (own asmdef; `SURGIFLOW_ARFOUNDATION` when AR Foundation is installed): plane tap-to-place, pinch scale, 1:1 true-scale lock, depth occlusion when supported |
 | `UI/` | `SimulationShell.uxml/.uss`, `SimulationShellController`, generated `tokens.uss` |
 | `Tests/` | EditMode tests (`SurgiFlow.Runtime.Tests`) |
 
 ## glTF
 
-`.glb` loading uses glTFast (`com.unity.cloud.gltfast`), which is **not installed**. The asmdef defines
-`SURGIFLOW_GLTFAST` only when that package is present, so the project compiles without it and
-`GltfContentLoader` throws `NotSupportedException` until it is added.
+`.glb` loading uses glTFast (`com.unity.cloud.gltfast`, listed in `Packages/manifest.json`). The asmdef defines
+`SURGIFLOW_GLTFAST` only when that package is present, so the project still compiles without it
+(`GltfContentLoader` then throws `NotSupportedException`).
 
 ## UI
 

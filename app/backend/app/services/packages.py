@@ -1,13 +1,16 @@
 """Package ingest: verify an uploaded package zip against its manifest, store files
 content-addressed, sign the manifest. Runs in the Celery worker (app.worker.tasks)."""
 import hashlib
+import json
 import logging
 import os
 import tempfile
 import uuid
 import zipfile
+from functools import cache
 from pathlib import Path
 
+from jsonschema import Draft202012Validator
 from sqlalchemy.orm import Session
 
 from app import manifest_rules as mr
@@ -43,7 +46,37 @@ def _store_member(settings: Settings, zf: zipfile.ZipFile, info: zipfile.ZipInfo
             os.unlink(tmp)
 
 
-def _verify_and_store(settings: Settings, zip_path: Path, version: SimulationVersion) -> tuple[bytes, dict]:
+PROCEDURE_NAME = "procedure.json"
+
+
+@cache
+def _procedure_validator() -> Draft202012Validator:
+    schema = json.loads((Path(__file__).resolve().parents[1] / "procedure-definition.schema.json").read_text("utf-8"))
+    return Draft202012Validator(schema)
+
+
+def procedure_summary(raw: bytes) -> dict:
+    """Validate procedure.json against the contract schema; return what the catalogue shows. Raises IngestError."""
+    try:
+        doc = json.loads(raw)
+    except ValueError as e:
+        raise IngestError(f"{PROCEDURE_NAME}: not valid JSON: {e}") from None
+    errors = sorted(_procedure_validator().iter_errors(doc), key=lambda e: list(e.absolute_path))
+    if errors:
+        raise IngestError("; ".join(
+            f"{PROCEDURE_NAME} {'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}" for e in errors[:10]))
+    return {
+        "title": doc["title"],
+        "validationStatus": doc["validationStatus"],
+        "disclaimer": doc.get("disclaimer"),
+        "steps": [{"id": s["id"], "title": s["title"], "goal": s["goal"]} for s in doc["steps"]],
+        "instruments": [{"id": i["id"], "name": i["name"]} for i in doc["instruments"]],
+        "metrics": [{"id": m["id"], "name": m["name"], "unit": m["unit"]} for m in doc["metrics"]],
+        "errors": [{"id": e["id"], "name": e["name"]} for e in doc.get("errors", [])],
+    }
+
+
+def _verify_and_store(settings: Settings, zip_path: Path, version: SimulationVersion) -> tuple[bytes, dict, dict | None]:
     try:
         zf = zipfile.ZipFile(zip_path)
     except zipfile.BadZipFile as e:
@@ -84,9 +117,11 @@ def _verify_and_store(settings: Settings, zip_path: Path, version: SimulationVer
                 raise IngestError(f"{path}: zip size {members[path].file_size} != manifest {f['size']}")
         if sum(f["size"] for f in listed.values()) > settings.max_package_bytes:
             raise IngestError(f"unpacked size exceeds the {settings.max_package_bytes} byte limit")
+        # Validate before storing anything; sizes are already bounded by the zip-bomb guard above.
+        procedure = procedure_summary(zf.read(members[PROCEDURE_NAME])) if PROCEDURE_NAME in listed else None
         for path, f in listed.items():
             _store_member(settings, zf, members[path], f)
-    return raw, manifest
+    return raw, manifest, procedure
 
 
 def ingest(db: Session, settings: Settings, version_id: uuid.UUID, zip_path: Path) -> SimulationVersion:
@@ -97,7 +132,7 @@ def ingest(db: Session, settings: Settings, version_id: uuid.UUID, zip_path: Pat
         raise IngestError(f"version {version_id} is not awaiting ingest")
     org_id = db.get(Simulation, version.simulation_id).org_id
     try:
-        raw, manifest = _verify_and_store(settings, zip_path, version)
+        raw, manifest, version.procedure = _verify_and_store(settings, zip_path, version)
         version.manifest = raw.decode("utf-8")
         version.manifest_sig = sign_manifest(settings, raw)
         version.manifest_sha256 = hashlib.sha256(raw).hexdigest()

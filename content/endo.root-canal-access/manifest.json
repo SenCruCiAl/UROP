@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "endo.root-canal-access",
+  "version": "0.1.1",
+  "title": "Root canal access (single-canal incisor, draft)",
+  "anatomicalRegion": "Maxilla, incisor (illustrative)",
+  "procedureCategory": "Endodontics",
+  "minRuntime": "0.1.0",
+  "entry": {
+    "kind": "gltf",
+    "path": "endo.root-canal-access.glb"
+  },
+  "files": [
+    {
+      "path": "endo.root-canal-access.glb",
+      "sha256": "60a8ced42197deee386c143526a05706b6c371767620131c5aaf88a4a956f6ed",
+      "size": 362224,
+      "kind": "model"
+    },
+    {
+      "path": "export-info.json",
+      "sha256": "8584863e260f7ccf2ba3624ec87f8609174f06ec7772a3e0d372abb4c8d37c54",
+      "size": 406,
+      "kind": "config"
+    },
+    {
+      "path": "procedure.json",
+      "sha256": "68fc12a6c3393a8445e171d0411a6407a7cf54809a234366020344e4303b7db7",
+      "size": 5517,
+      "kind": "config"
+    },
+    {
+      "path": "provenance.json",
+      "sha256": "ab5291137cd888d33f2f556a49ca330983f4d1e2f9c94b96c3fc5fd339f3ecee",
+      "size": 9110,
+      "kind": "config"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "notes": "Draft, not clinically reviewed. Illustrative geometry, not CT-derived; unverified values in docs/review-queue.md #19-24"
+  },
+  "source": {
+    "tool": "blender",
+    "toolVersion": "5.2.3 LTS",
+    "sourceFile": "endo_root_canal_access.blend"
+  }
+}

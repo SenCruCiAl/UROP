@@ -8,6 +8,7 @@ import type {
   AuditEntry,
   Compatibility,
   Me,
+  ProcedureSummary,
   RequiredAsset,
   Role,
   SessionDetail,
@@ -100,7 +101,7 @@ async function request<T>(method: string, path: string, body?: unknown, retry = 
 // Unknowns get conservative values: validation defaults to 'draft' (never over-claims), sizes/estimates unknown.
 type BeMe = { id: string; email: string; displayName: string; roles: Role[]; organisation: { id: string; name: string } };
 type BeSimSummary = { id: string; title: string; anatomicalRegion: string | null; procedureCategory: string | null; level: string | null; latestVersion: string | null };
-type BeVersion = { version: string; status: string; minRuntime: string | null; validationStatus: ValidationStatus | null; createdAt: string; publishedAt: string | null };
+type BeVersion = { version: string; status: string; minRuntime: string | null; validationStatus: ValidationStatus | null; procedure?: ProcedureSummary | null; createdAt: string; publishedAt: string | null };
 type BeSimDetail = BeSimSummary & { description: string; hardware: string[]; interactionModes: string[]; limitations: string[]; versions: BeVersion[] };
 type BeSession = { id: string; simulationId: string; simulationVersion: string; device: Record<string, unknown>; status: SessionStatus; createdAt: string; startedAt: string | null; endedAt: string | null; durationMs: number | null; summary: Record<string, string | number | boolean> | null; resumedFromId: string | null; eventCount?: number };
 type BeUser = { id: string; email: string; displayName: string; roles: Role[]; isActive: boolean; lastLoginAt: string | null };
@@ -119,7 +120,9 @@ const toSummary = (x: BeSimSummary, validation: ValidationStatus = 'draft', hard
 const toDetail = (x: BeSimDetail): SimulationDetail => ({
   ...toSummary(x, x.versions.find((v) => v.version === x.latestVersion)?.validationStatus ?? 'draft', x.hardware),
   description: x.description, coverage: [], hardware: x.hardware, interactionModes: x.interactionModes, limitations: x.limitations, assets: [],
-  versions: x.versions.map((v) => ({ version: v.version, releasedAt: v.publishedAt ?? v.createdAt, minRuntime: v.minRuntime ?? '', sizeBytes: 0, validation: { status: v.validationStatus ?? 'draft' }, changelog: '' })),
+  versions: x.versions.map((v) => ({ version: v.version, releasedAt: v.publishedAt ?? v.createdAt, minRuntime: v.minRuntime ?? '', sizeBytes: 0, validation: { status: v.validationStatus ?? 'draft' }, changelog: '', procedure: v.procedure ?? null })),
+  // versions arrive newest first; content managers also see unpublished ones
+  procedure: (x.versions.find((v) => v.version === x.latestVersion) ?? x.versions[0])?.procedure ?? null,
 });
 const toSession = (x: BeSession): SessionDetail => ({
   id: x.id, simulationId: x.simulationId, simulationTitle: x.simulationId, version: x.simulationVersion,

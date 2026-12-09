@@ -38,6 +38,23 @@ app/backend/.venv/Scripts/python tools/e2e/publish_package.py $D      # upload, 
 (cd app/web && VITE_API_BASE_URL=http://127.0.0.1:8010 npm run build)   # origin only: the web adds /api/v1
 ```
 
+## Publish real content (root canal: `endo.root-canal-access`)
+
+Once `content/endo.root-canal-access/` holds a built, verified package (`manifest.json` + listed files, including
+`procedure.json`), from the repo root with the Docker stack up:
+
+```bash
+(cd app/backend && docker compose up -d --build && docker compose exec -T api python -m scripts.seed_dev)  # once: migration 0002 + catalogue entry
+python app/pipeline/packager/verify_package.py content/endo.root-canal-access
+app/backend/.venv/Scripts/python tools/e2e/publish_package.py content/endo.root-canal-access
+```
+
+The helper uploads, waits for ingest (the worker validates `procedure.json` against
+`app/contracts/procedure-definition.schema.json`; an invalid one fails the version and the error is printed),
+publishes, verifies the signed manifest, and checks that `GET /simulations/endo.root-canal-access` returns a
+`procedure` summary. Ids other than `e2e.*` are never created by the helper: their catalogue entry comes from the seed.
+Re-running is safe (a published version is only re-checked; a failed one is re-uploaded).
+
 ## Run (one command)
 
 ```bash
