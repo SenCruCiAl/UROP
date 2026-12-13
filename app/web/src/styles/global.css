@@ -1,0 +1,116 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--sf-font-family);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-font-line-height-normal);
+  color: var(--sf-color-text);
+  background: var(--sf-color-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--sf-color-bg);
+  color: var(--sf-color-text);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: var(--sf-font-line-height-tight);
+  font-weight: var(--sf-font-weight-semibold);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--sf-color-primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+.mono {
+  font-family: var(--sf-font-mono);
+  font-size: var(--sf-font-size-sm);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sf-color-focus);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--sf-space-2);
+  top: -100px;
+  z-index: 1000;
+  padding: var(--sf-space-2) var(--sf-space-4);
+  background: var(--sf-color-surface);
+  color: var(--sf-color-primary);
+  border: 2px solid var(--sf-color-focus);
+  border-radius: var(--sf-radius-md);
+}
+
+.skip-link:focus {
+  top: var(--sf-space-2);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* keeps a field's <label> for screen readers when a table column header already labels it visually */
+.visually-hidden-label label {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* user setting in Settings > Display, independent of the OS preference */
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
