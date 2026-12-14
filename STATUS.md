@@ -18,8 +18,9 @@ SurgiFlow DST: Unity AR surgical simulations, with 3D assets built in Blender.
 - Runtime player built (`Builds/Runtime/SurgiFlowRuntime.exe` via `RuntimeSceneBuilder.BuildPlayerBatch`); mouse/keyboard instrument controls (`DesktopRigidInteraction.cs`); all 5 demos install, load and run (smoke test 2026-12-09)
 - Guidance: click-to-pick tools (yellow), green target beacon per step, ✓/✗ toasts, mistakes count + result in Tools panel; zone contact now checked directly each physics step (PhysX trigger callbacks never fired); on-screen arrows label the target (blue ▼) and tool tip (yellow ▲); anatomy part names shown by default (switch in Tools/Anatomy panels)
 - 2026-12-09: deploy config: `render.yaml` + `app/backend/scripts/render-start.sh` (backend), `app/web/vercel.json` (not deployed), electron-builder installer (`npm run dist` in `app/desktop`, bundles web UI + Unity player; unpacked build launches to login). Reports: `docs/reports/UR2627CI100_*.docx`
+- `surgiflow-app-core` pushed and merged into `main` (PR #2)
 ## Current step
-User pushes `surgiflow-app-core` (push was blocked here), uploads the two reports to Drive
+User uploads the two reports to Drive; then deploy backend on Render
 ## Next steps
 - Deploy backend on Render (secret file + seed accounts), set real URL in `app/desktop/config/surgiflow.defaults.json`, publish demos, `npm run dist`
 - User trials the demos; tune instrument controls and camera framing
