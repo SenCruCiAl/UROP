@@ -219,6 +219,13 @@ desktop 55/55, backend 103/103, pipeline 33 + 2 skipped, Unity harness 111/111.
   `app/pipeline/blender/assets/build_endo_root_canal.py` header / session notes; publish:
   `app/backend/.venv/Scripts/python tools/e2e/publish_package.py content/endo.root-canal-access` (bump `--version`).
 
+## Session 2026-12-15: realistic simulations (v0.2.0, draft, not clinically reviewed)
+
+- All six packages remodelled in Blender: shared looks, texture baking and drapes in `app/pipeline/blender/assets/realism.py`;
+  one builder per simulation. Steps, mistakes and metrics kept, except suturing (now 10 steps). Unverified visuals: review-queue #38-44.
+- Builders write `<tool>_axis` (shaft direction) and `<part>_label` (arrow point) helper nodes that the runtime reads by name.
+- `.glb`, `.blend`, `.hdr` and baked textures are in Git LFS. Not published to the backend yet. Current state and next steps: `STATUS.md`.
+
 ## Next 3 steps (updated 2026-12-03)
 
 1. **Instrument control:** mouse/keyboard (desktop) and touch (phone AR) driving instrument tips, instrument

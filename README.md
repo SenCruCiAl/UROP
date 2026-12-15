@@ -42,7 +42,7 @@ package's `procedure.json`. All geometry is illustrative and not yet clinically 
 | Root canal treatment, mandibular first molar (3 canals) | `endo.mandibular-molar-rct` | 7 |
 | Laparoscopic cholecystectomy (critical view of safety) | `gi.lap-cholecystectomy` | 8 |
 | Lumbar puncture at L3-L4 | `neuro.lumbar-puncture` | 5 |
-| Laceration suturing | `skin.laceration-suturing` | 6 |
+| Laceration suturing | `skin.laceration-suturing` | 10 |
 | Peripheral IV cannulation (forearm) | `vasc.iv-cannulation-forearm` | 5 |
 
 | Molar root canal | Laparoscopic cholecystectomy | Lumbar puncture |
@@ -50,6 +50,12 @@ package's `procedure.json`. All geometry is illustrative and not yet clinically 
 | ![Molar](docs/images/assets/molar_rct_overview.png) | ![Lap chole](docs/images/assets/lap_chole_overview.png) | ![LP](docs/images/assets/lumbar_puncture_overview.png) |
 | **Suturing** | **IV cannulation** | **Incisor root canal** |
 | ![Suturing](docs/images/assets/suturing_overview.png) | ![IV](docs/images/assets/iv_cannulation_overview.png) | ![Incisor](docs/images/assets/endo_root_canal_overview.png) |
+
+| Suturing in the runtime | IV cannulation in the runtime |
+|---|---|
+| ![Suturing runtime](docs/images/demo-suturing-runtime.png) | ![IV runtime](docs/images/demo-iv-runtime.png) |
+| **Lumbar puncture** | **Laparoscopic cholecystectomy** |
+| ![LP runtime](docs/images/demo-lumbar-puncture-runtime.png) | ![Lap chole runtime](docs/images/demo-lap-chole-runtime.png) |
 
 **Guidance in the runtime:** picked tool glows yellow, a green beacon marks the step target, arrows label the target
 and tool tip, ✓/✗ feedback with a mistakes counter, anatomy labels and hideable layers.

@@ -19,14 +19,19 @@ SurgiFlow DST: Unity AR surgical simulations, with 3D assets built in Blender.
 - Guidance: click-to-pick tools (yellow), green target beacon per step, ✓/✗ toasts, mistakes count + result in Tools panel; zone contact now checked directly each physics step (PhysX trigger callbacks never fired); on-screen arrows label the target (blue ▼) and tool tip (yellow ▲); anatomy part names shown by default (switch in Tools/Anatomy panels)
 - 2026-12-09: deploy config: `render.yaml` + `app/backend/scripts/render-start.sh` (backend), `app/web/vercel.json` (not deployed), electron-builder installer (`npm run dist` in `app/desktop`, bundles web UI + Unity player; unpacked build launches to login). Reports: `docs/reports/UR2627CI100_*.docx`
 - `surgiflow-app-core` pushed and merged into `main` (PR #2)
+- 2026-12-15: all six simulations remodelled realistically in Blender (v0.2.0, `realism.py`: baked textures, cloth drapes, real needle shapes); runtime got shadows, studio reflections, side labels, exact mm contact. Edit 131/131, Play 4/4, web 26/26
+- 2026-12-15: models, `.blend` files and textures stored in Git LFS; merged branches removed
 ## Current step
-User uploads the two reports to Drive; then deploy backend on Render
+User checks the six realistic sims and merges the `realistic-simulations` PR
 ## Next steps
+- Publish the six v0.2.0 packages to the local Docker backend (`tools/e2e/publish_package.py`); only v0.1.0 is there now
+- Merge the `realistic-simulations` PR; remaining cleanup ideas: CI, `main` protection, old intro game leftovers, unused images, Unity XR settings review
+- User uploads the two reports to Drive
 - Deploy backend on Render (secret file + seed accounts), set real URL in `app/desktop/config/surgiflow.defaults.json`, publish demos, `npm run dist`
 - User trials the demos; tune instrument controls and camera framing
 - Needs Unity MCP: load each package, check console, test zone events
 - Replace illustrative geometry with CT/micro-CT-derived meshes where open data allows
-- Clinician review of #25-37
+- Clinician review of #25-44
 ## Blockers
 - Cold first player start can exceed the shell's 10 s handshake (retry works)
 - Desktop app alone cannot run simulations: login and downloads need a reachable backend (local Docker or Render)
