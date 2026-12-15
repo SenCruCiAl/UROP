@@ -285,8 +285,9 @@ def write_provenance(pkg_id, objs, prov):
 
 
 # ---------------------------------------------------------------- previews
-def render_previews(scene, objs, shots, prefix):
-    """shots: [(fname, cam_mm, target_mm, hide_names, cut_names, cut_y_mm)]; cut removes y < cut_y (render only)."""
+def render_previews(scene, objs, shots, prefix, env=None):
+    """shots: [(fname, cam_mm, target_mm, hide_names, cut_names, cut_y_mm)]; cut removes y < cut_y (render only).
+    env: optional equirectangular image that lights and reflects in the scene."""
     os.makedirs(IMG_DIR, exist_ok=True)
     try:
         scene.render.engine = "BLENDER_EEVEE"
@@ -296,6 +297,13 @@ def render_previews(scene, objs, shots, prefix):
     world = bpy.data.worlds.new("preview_world")
     world.color = (0.18, 0.19, 0.21)
     scene.world = world
+    if env:
+        world.use_nodes = True
+        tex = world.node_tree.nodes.new("ShaderNodeTexEnvironment")
+        tex.image = env
+        bg = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+        world.node_tree.links.new(tex.outputs[0], bg.inputs["Color"])
+        bg.inputs["Strength"].default_value = 0.35
     scene.view_settings.view_transform = "Standard"
     cam = bpy.data.objects.new("preview_cam", bpy.data.cameras.new("preview_cam"))
     cam.data.clip_start, cam.data.clip_end, cam.data.lens = 0.005, 1.5, 50  # tight range: 0.1 mm layers z-fight otherwise
@@ -315,7 +323,7 @@ def render_previews(scene, objs, shots, prefix):
         dist = (cl - tgt).length
         for (lo, e), off in zip(lights, ((0.6, -0.8, 0.6), (-0.8, -0.4, 0.2), (0.0, 0.8, 0.5))):
             lo.location = tgt + Vector(off) * dist
-            lo.data.size, lo.data.energy = dist * 0.5, 15 * e * dist * dist  # ~0.15 W at 0.1 m, as the endo build
+            lo.data.size, lo.data.energy = dist * 0.5, (6 if env else 15) * e * dist * dist  # ~0.15 W at 0.1 m, as the endo build
             aim(lo, tgt)
         for n, o in objs.items():
             o.hide_render = n in hide
@@ -323,9 +331,12 @@ def render_previews(scene, objs, shots, prefix):
         if cut:
             cutter = scratch_obj(box("section_cutter", (2000, 2000, 2000), (0, cut_y - 1000, 0)))
             cutter.hide_render = True
+            cutter.data.materials.append(material("mat_cut_face", (0.86, 0.76, 0.56), roughness=0.6))
             for n in cut:
                 m = objs[n].modifiers.new("section", "BOOLEAN")
                 m.operation, m.object, m.solver = "DIFFERENCE", cutter, "EXACT"
+                if any(x.type == "TEX_IMAGE" for x in objs[n].active_material.node_tree.nodes):
+                    m.material_mode = "TRANSFER"  # a baked texture has no pixels for the cut face
                 m.use_self = True  # joined structures (e.g. vertebra parts) overlap themselves
         cam.location = cl
         aim(cam, tgt)

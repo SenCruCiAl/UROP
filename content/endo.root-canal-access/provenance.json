@@ -1,11 +1,11 @@
 {
   "package": "endo.root-canal-access",
   "status": "draft, not clinically reviewed",
-  "geometry": "ILLUSTRATIVE procedural geometry (solid of revolution, round cross-section), not CT/micro-CT derived. Shape functions ported from unity/.../Endo/Scripts/ToothData.cs PatientTooth using the dataset means (no random patient). Not for clinical use.",
+  "geometry": "ILLUSTRATIVE procedural geometry (lofted tooth, flattened crown and baked textures are visual only), not CT/micro-CT derived. Shape functions ported from unity/.../Endo/Scripts/ToothData.cs PatientTooth using the dataset means (no random patient). Not for clinical use.",
   "generator": "app/pipeline/blender/assets/build_endo_root_canal.py",
   "units": "metres in the glb (+Y up, glTF); values below in mm",
   "tooth": {
-    "type": "Maxillary central incisor (FDI 11 used as a label; side and labio-lingual shape not modelled)",
+    "type": "Maxillary central incisor (FDI 11 used as a label; side not modelled; labio-lingual shape is visual only)",
     "canalLength": {
       "value": 21.8,
       "unit": "mm",
@@ -63,27 +63,7 @@
     }
   },
   "holder": {
-    "note": "Non-anatomical training block, not jaw or gingiva geometry",
-    "halfWidth": {
-      "value": 9.5,
-      "unit": "mm",
-      "source": "ToothModel.cs BoneHalfWidth (visual)"
-    },
-    "halfDepth": {
-      "value": 6.0,
-      "unit": "mm",
-      "source": "visual choice"
-    },
-    "topBelowIncisal": {
-      "value": 12.0,
-      "unit": "mm",
-      "source": "ToothModel.cs bone crest = crown length + 1.5 (visual)"
-    },
-    "bottomBelowIncisal": {
-      "value": 24.2,
-      "unit": "mm",
-      "source": "ToothModel.cs BoneBelowApex = apex + 2.4 (visual)"
-    }
+    "note": "Gum ridge with sockets and two neighbouring teeth: visual only, non-anatomical, every dimension unverified"
   },
   "instruments": {
     "instrument_access_bur": {
@@ -268,18 +248,44 @@
       "roughnessWet": 0.3,
       "inGlb": "dry",
       "source": "ToothModel.Gutta; roughness is a visual choice, not measured optics"
+    },
+    "mat_silicone_stop": {
+      "baseColorSrgb": [
+        0.12,
+        0.42,
+        0.78
+      ],
+      "metallic": 0.0,
+      "roughnessDry": 0.45,
+      "roughnessWet": null,
+      "inGlb": "dry",
+      "source": "visual choice, silicone stop; roughness is a visual choice, not measured optics"
+    },
+    "mat_handpiece": {
+      "baseColorSrgb": [
+        0.8,
+        0.81,
+        0.83
+      ],
+      "metallic": 1.0,
+      "roughnessDry": 0.28,
+      "roughnessWet": null,
+      "inGlb": "dry",
+      "source": "visual choice, handpiece; roughness is a visual choice, not measured optics"
     }
   },
   "triangles": {
-    "holder_training_block": 188,
-    "instrument_access_bur": 336,
-    "instrument_gutta_percha_30": 1856,
-    "instrument_kfile_15": 1376,
+    "environment_adjacent_teeth": 10368,
+    "holder_training_block": 28940,
+    "instrument_access_bur": 3120,
+    "instrument_gutta_percha_30": 2784,
+    "instrument_handpiece": 1712,
+    "instrument_kfile_15": 6800,
     "tooth_11_canal": 2016,
     "tooth_11_dentin": 7488,
     "tooth_11_enamel": 5664,
     "tooth_11_pulp_chamber": 192,
-    "total": 19116
+    "total": 69084
   },
   "blender": "5.2.3 LTS"
 }

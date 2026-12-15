@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "endo.root-canal-access",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "title": "Root canal access (single-canal incisor, draft)",
   "anatomicalRegion": "Maxilla, incisor (illustrative)",
   "procedureCategory": "Endodontics",
@@ -13,26 +13,26 @@
   "files": [
     {
       "path": "endo.root-canal-access.glb",
-      "sha256": "60a8ced42197deee386c143526a05706b6c371767620131c5aaf88a4a956f6ed",
-      "size": 362224,
+      "sha256": "0c00de7d08adefef2aa5cb1f64db0a47d3cda7976468b5d1cf4a04791f780c41",
+      "size": 3287616,
       "kind": "model"
     },
     {
       "path": "export-info.json",
-      "sha256": "8584863e260f7ccf2ba3624ec87f8609174f06ec7772a3e0d372abb4c8d37c54",
-      "size": 406,
+      "sha256": "57d3420fff4d31fe621b82a5f8c6f640164210273319da361e013082ccf34ace",
+      "size": 389,
       "kind": "config"
     },
     {
       "path": "procedure.json",
-      "sha256": "68fc12a6c3393a8445e171d0411a6407a7cf54809a234366020344e4303b7db7",
-      "size": 5517,
+      "sha256": "f0fbf0b28f39fbb4f27af220dafdf1916cbf7c6cf11d799378322f14c8a5c3e6",
+      "size": 5734,
       "kind": "config"
     },
     {
       "path": "provenance.json",
-      "sha256": "ab5291137cd888d33f2f556a49ca330983f4d1e2f9c94b96c3fc5fd339f3ecee",
-      "size": 9110,
+      "sha256": "924815990c9a0d95bdca3cfebd7bca3a721ed2412d9d20e72bb3d529e9f461e7",
+      "size": 9370,
       "kind": "config"
     }
   ],

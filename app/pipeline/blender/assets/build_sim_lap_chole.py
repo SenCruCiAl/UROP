@@ -4,6 +4,7 @@ Format: minimally invasive, multi-port, multi-instrument; several organs, ducts 
 identified before division and structures that must not be injured.
 Run: blender -b --factory-startup --python app/pipeline/blender/assets/build_sim_lap_chole.py
 Draft, not clinically reviewed. ILLUSTRATIVE organ shapes and layout (not imaging-derived); key calibres/lengths sourced.
+The liver is drawn already lifted, so the gallbladder bed, ducts and arteries face the camera and the ports.
 Axes (mm): x cranial (+x = head), y patient left (+y), z anterior (up, patient supine). Origin ~ centre of the abdomen.
 """
 import math
@@ -11,8 +12,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bmesh  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
+import realism as rl  # noqa: E402
 import sim_common as sc  # noqa: E402
 
 PKG = "gi.lap-cholecystectomy"
@@ -56,125 +59,249 @@ def scaled_to(pts, length):
     return [tuple(base + (p - base) * s) for p in pts]
 
 
-# Layout (visual, unverified): liver in the right upper quadrant, gallbladder under its inferior surface.
-FUNDUS, NECK = Vector((45, -85, -14)), Vector((125, -50, -26))
+# Layout (visual, unverified): everything hangs on the lifted liver's under-surface, a plane through O. Local axes (mm):
+# u = medial (patient left), v = up the surface toward the liver edge, w = out of the surface toward the instruments.
+O = Vector((112, -34, -16))
+W = Vector((-0.66, -0.26, 0.70)).normalized()
+V = (Vector((0, 0, 1)) - W * W.z).normalized()
+U = V.cross(W)
+if U.y < 0:
+    U = -U
+
+
+def at(u, v, w):
+    return O + U * u + V * v + W * w
+
+
+NECK, GB_AXIS = at(-13, 1, 9), None
+FUNDUS = at(-30, 84, 15)
 GB_AXIS = (NECK - FUNDUS).normalized()
-NECK = FUNDUS + GB_AXIS * GB_LEN
-CD_PTS = scaled_to(curve(NECK, (156, -22, -50), (4, 6, -6)), CD_LEN)
+FUNDUS = NECK - GB_AXIS * GB_LEN
+CD_PTS = scaled_to(curve(NECK, at(8, -12, 8), (0, 0, -5)), CD_LEN)
 JUNCTION = Vector(CD_PTS[-1])
-CHD_PTS = [(185, -18, -36), tuple(JUNCTION)]
-CBD_PTS = scaled_to(curve(JUNCTION, (100, 6, -72), (-6, -6, -4)), CBD_LEN)
-RHA_PTS = curve((185, 30, -58), (205, -55, -30), (0, 0, -6))
-CA_START = Vector(RHA_PTS[7])
+CHD_PTS = curve(JUNCTION, at(17, 38, -7), tuple(W * 5), 12)
+CBD_PTS = scaled_to(curve(JUNCTION, at(12, -70, -14), tuple(W * 3), 16), CBD_LEN)
+RHA_PTS = curve(at(56, -6, -6), at(-9, 34, -3.0), tuple(W * 7), 60)
+CA_END = NECK - GB_AXIS * 15 + U * 2.0     # on the gallbladder wall near the neck
+CA_START = min((Vector(p) for p in RHA_PTS), key=lambda p: abs((p - CA_END).length - CA_LEN * 0.97))
+DOME, FLOOR_Z = (230, 170, 140), -78.0
 
 
 def build():
     scene, pkg, subs = sc.new_scene(PKG)
     A, I, E = subs["Anatomy"], subs["Instruments"], subs["Environment"]
     m = {
-        "wall": sc.material("mat_abdominal_wall", (0.88, 0.66, 0.58), roughness=0.55, alpha=0.35),
-        "liver": sc.material("mat_liver", (0.48, 0.16, 0.13), roughness=0.35),
-        "gb": sc.material("mat_gallbladder", (0.45, 0.60, 0.35), roughness=0.3),
-        "duct": sc.material("mat_bile_duct", (0.55, 0.75, 0.45), roughness=0.35),
-        "artery": sc.material("mat_artery", (0.80, 0.10, 0.10), roughness=0.35),
-        "bowel": sc.material("mat_duodenum", (0.90, 0.68, 0.62), roughness=0.4),
-        "fat": sc.material("mat_omental_fat", (0.98, 0.88, 0.55), roughness=0.5),
+        "artery": sc.material("mat_artery", (0.74, 0.08, 0.09), roughness=0.22),
         "guide": sc.material("mat_guide_target", (0.20, 0.85, 0.45), roughness=0.4, alpha=0.35),
-        "steel": sc.material("mat_steel", (0.78, 0.79, 0.80), metallic=1.0, roughness=0.3),
-        "black": sc.material("mat_instrument_black", (0.08, 0.08, 0.09), roughness=0.5),
-        "port": sc.material("mat_trocar", (0.85, 0.85, 0.88), roughness=0.3, alpha=0.7),
+        "steel": sc.material("mat_steel", (0.82, 0.83, 0.84), metallic=1.0, roughness=0.22),
+        "black": sc.material("mat_instrument_black", (0.05, 0.05, 0.06), roughness=0.38),
+        "handle": sc.material("mat_handle_blue", (0.12, 0.28, 0.50), roughness=0.4),
+        "lens": sc.material("mat_lens", (0.35, 0.50, 0.65), metallic=0.4, roughness=0.05),
+        "port": sc.material("mat_trocar", (0.86, 0.88, 0.90), roughness=0.15, alpha=0.6),
+        "valve": sc.material("mat_trocar_head", (0.20, 0.42, 0.62), roughness=0.35),
     }
+    plain = sc.material("mat_unbaked", (0.8, 0.8, 0.8))
     objs = {}
-
-    # Abdominal wall (insufflated dome): outer minus inner ellipsoid, top half, with port holes.
-    wall = sc.obj("abdomen_wall", sc.ellipsoid("w", (230, 170, 140), (0, 0, 0), 64, 40), [m["wall"]], A)
-    for op_mesh in (sc.ellipsoid("wi", (230 - WALL_T, 170 - WALL_T, 140 - WALL_T), (0, 0, 0), 64, 40),
-                    sc.box("wb", (600, 600, 300), (0, 0, -150))):
-        o = sc.scratch_obj(op_mesh)
-        sc.boolean(wall, o)
-        sc.drop(o)
-    objs["abdomen_wall"] = wall
 
     def wall_point(x, y, inset=0.0):
         """Point on the outer dome above (x, y), moved inwards by inset along z."""
-        z = 140 * math.sqrt(max(0.0, 1 - (x / 230) ** 2 - (y / 170) ** 2))
+        z = DOME[2] * math.sqrt(max(0.0, 1 - (x / DOME[0]) ** 2 - (y / DOME[1]) ** 2))
         return Vector((x, y, z - inset))
 
-    for name, (d, (x, y)) in PORTS.items():
-        top, bottom = wall_point(x, y, -15), wall_point(x, y, WALL_T + 25)
-        hole = sc.scratch_obj(sc.tube("h", [top, bottom], [d / 2 + 0.5] * 2, 24))
+    # Instruments: origin at the tip, shaft out through the port. The long shaft and handle are a carried child part, so
+    # the view frames the operative field and only the working end glows.
+    c = (NECK + JUNCTION + at(15, 26, 2) + at(-12, 22, 4)) / 4
+    cd_mid = Vector(CD_PTS[len(CD_PTS) // 2])
+    tips = {"umbilical": at(-2, 22, 75), "right_flank_lower": FUNDUS - GB_AXIS * 2 + W * 32,
+            "right_flank_upper": c + W * 26, "epigastric": cd_mid + W * 34 + V * 4}
+    axes = {p: (wall_point(*PORTS[p][1]) - t).normalized() for p, t in tips.items()}
+
+    # Abdominal wall (insufflated dome), cut away on the patient's right so the field is visible; the two flank
+    # trocars stay in place where the wall was. Cut edges show skin, fat, muscle and peritoneum.
+    wall = sc.scratch_obj(sc.ellipsoid("w", DOME, (0, 0, 0), 128, 80))
+    for me in (sc.ellipsoid("wi", tuple(d - WALL_T for d in DOME), (0, 0, 0), 96, 60), sc.box("wb", (600, 600, 300), (0, 0, FLOOR_Z - 150)), sc.tube("window", [(30, -400, 0), (30, -32, 12)], [(165, 190)] * 2, 64, ref=(1, 0, 0))):
+        o = sc.scratch_obj(me)
+        sc.boolean(wall, o)
+        sc.drop(o)
+    for p, (d, xy) in PORTS.items():
+        hole = sc.scratch_obj(sc.tube("h", [wall_point(*xy) + axes[p] * k for k in (50, -30)], [d / 2 + 1.0] * 2, 24))
         sc.boolean(wall, hole)
         sc.drop(hole)
-        n = f"port_trocar_{name}"
-        objs[n] = sc.obj(n, sc.join_meshes(n, [sc.tube("t", [wall_point(x, y, -12), bottom], [d / 2 + 1.0] * 2, 24),
-                                                sc.tube("c", [wall_point(x, y, -30), wall_point(x, y, -12)], [d / 2 + 6] * 2, 24)]),
-                         [m["port"]], E)
+    wall_mesh = wall.data.copy()
+    sc.drop(wall)
+    objs["environment_abdomen_wall"] = wall = sc.obj("environment_abdomen_wall", wall_mesh, [plain], E)
+    for p, (d, xy) in PORTS.items():
+        n = f"environment_port_trocar_{p}"
+        ax = Matrix.Translation(wall_point(*xy) * sc.MM) @ axes[p].to_track_quat("X", "Z").to_matrix().to_4x4()
+        r = d / 2
+        o = rl.multi(n, [
+            (sc.tube("t", [(x, 0, 0) for x in (-WALL_T - 28, -WALL_T - 22, 14)], [r + 0.5, r + 1.0, r + 1.0], 32), m["port"]),
+            (sc.join_meshes("ribs", [sc.tube("rib", [(x, 0, 0), (x + 0.9, 0, 0)], [r + 1.5, r + 1.1], 32) for x in range(-32, 4, 4)]), m["port"]),
+            (rl.turned("head", [(8, r + 2), (12, r + 6.5), (28, r + 7), (31, r + 5.5), (33, r + 5.5)], 40), m["valve"]),
+            (sc.cylinder("tap", 2.2, 13.0, (20, 0, r + 5), (0, 0, 1), 16), m["valve"]),
+            (sc.box("lever", (3.0, 12, 2.4), (20, 0, r + 17), bevel=0.8), m["port"]),
+        ], E, ax)
+        objs[n] = o
 
-    # Liver right lobe: ellipsoid with a flattened inferior surface (visual).
+    # Liver: the lobe behind the under-surface plane, with a rounded free edge at the top.
+    frame = Matrix((U, V, W)).transposed().to_4x4()
+    frame.translation = O
+
+    def local(me):
+        me.transform(Matrix.Scale(sc.MM, 4) @ frame @ Matrix.Scale(1 / sc.MM, 4))
+        return me
+
     def liver_deform(x, y, z):
-        return (x, y, z * (0.4 if z < 0 else 1.0))   # flattened inferior (visceral) surface
-    objs["liver_right_lobe"] = sc.obj("liver_right_lobe", sc.ellipsoid("lv", (80, 100, 55), (130, -45, 20), 64, 40, liver_deform), [m["liver"]], A)
+        lump = 2.5 * math.sin(x / 17.0) * math.cos(y / 21.0)
+        return (x, y + 0.10 * x, (0.05 * z + 0.5 * lump * max(0.0, 1 - z / 20) * 0.4) if z > 0 else z * (1 + 0.15 * math.sin(x / 40.0)))
+    liver = rl.organic("liver_right_lobe", [local(sc.ellipsoid("lv", (92, 74, 58), (-8, 44, -5.5), 96, 64, liver_deform))], 1.6, 8, 26000)
+    objs["liver_right_lobe"] = sc.obj("liver_right_lobe", liver, [plain], A)
 
     # Gallbladder: pear-shaped sweep from fundus to neck.
-    n_gb = 24
-    gb_pts = [tuple(FUNDUS + GB_AXIS * (GB_LEN * k / n_gb)) for k in range(n_gb + 1)]
+    n_gb = 40
+
     def gb_r(t):  # visual pear: round fundus, widest at 1/4, tapering to the neck
         if t >= 1:
             return 0.6
         if t < 0.25:
             return max(0.6, GB_W / 2 * math.sqrt(max(0.0, 1 - ((t - 0.25) / 0.25) ** 2)))
-        return sc.lerp(GB_W / 2, 3.5, sc.smooth((t - 0.25) / 0.75) ** 1.6)
-    radii = [gb_r(k / n_gb) for k in range(n_gb + 1)]
-    objs["gallbladder"] = sc.obj("gallbladder", sc.tube("gb", gb_pts, radii, 40, ref=(0, 0, 1)), [m["gb"]], A)
-    objs["gallbladder_cystic_duct"] = sc.obj("gallbladder_cystic_duct", sc.tube("cd", CD_PTS, [CD_D / 2] * len(CD_PTS), 16), [m["duct"]], A)
-    objs["biliary_common_hepatic_duct"] = sc.obj("biliary_common_hepatic_duct", sc.tube("chd", CHD_PTS, [CHD_D / 2] * 2, 20), [m["duct"]], A)
-    objs["biliary_common_bile_duct"] = sc.obj("biliary_common_bile_duct", sc.tube("cbd", CBD_PTS, [CBD_D / 2] * len(CBD_PTS), 20), [m["duct"]], A)
-    objs["artery_right_hepatic"] = sc.obj("artery_right_hepatic", sc.tube("rha", RHA_PTS, [RHA_D / 2] * len(RHA_PTS), 16), [m["artery"]], A)
-    ca_dir = (NECK + Vector((-6, 0, 8)) - CA_START).normalized()
-    ca_pts = curve(CA_START, CA_START + ca_dir * CA_LEN, (0, 0, 2), 8)
-    ca_pts = scaled_to(ca_pts, CA_LEN)
-    objs["artery_cystic"] = sc.obj("artery_cystic", sc.tube("ca", ca_pts, [CA_D / 2] * len(ca_pts), 12), [m["artery"]], A)
-    duo = curve(Vector(CBD_PTS[-1]) + Vector((10, -30, -5)), Vector(CBD_PTS[-1]) + Vector((-40, 50, -10)), (-30, -10, 0), 16)
-    objs["bowel_duodenum"] = sc.obj("bowel_duodenum", sc.tube("du", duo, [15.0] * len(duo), 32), [m["bowel"]], A)
+        return sc.lerp(sc.lerp(GB_W / 2, 3.2, sc.smooth((t - 0.25) / 0.75) ** 1.25), CD_D / 2, sc.smooth((t - 0.85) / 0.15))
+    ts = [1 - math.cos(math.pi / 2 * k / 12) for k in range(12)]           # dense rings at the round fundus
+    ts = [0.25 * t for t in ts] + [sc.lerp(0.25, 1.0, k / n_gb) for k in range(n_gb + 1)]
+    gb_pts = [tuple(FUNDUS + GB_AXIS * (GB_LEN * t)) for t in ts]
+    objs["gallbladder"] = sc.obj("gallbladder", sc.tube("gb", gb_pts, [gb_r(t) for t in ts], 56, ref=tuple(W)), [plain], A)
+    folds = [CD_D / 2 * (1 + 0.14 * math.cos(2 * math.pi * k / 4)) for k in range(41)]  # faint spiral-fold beading
+    cd = [Vector(a).lerp(Vector(b), f) for a, b in zip(CD_PTS, CD_PTS[1:]) for f in (0, 1 / 3, 2 / 3)] + [Vector(CD_PTS[-1])]
+    objs["gallbladder_cystic_duct"] = sc.obj("gallbladder_cystic_duct", sc.tube("cd", cd, folds[:len(cd)], 20), [plain], A)
+    objs["biliary_common_hepatic_duct"] = sc.obj("biliary_common_hepatic_duct", sc.tube("chd", CHD_PTS, [CHD_D / 2] * len(CHD_PTS), 24), [plain], A)
+    objs["biliary_common_bile_duct"] = sc.obj("biliary_common_bile_duct", sc.tube("cbd", CBD_PTS, [CBD_D / 2] * len(CBD_PTS), 24), [plain], A)
+    objs["artery_right_hepatic"] = sc.obj("artery_right_hepatic", sc.tube("rha", RHA_PTS, [RHA_D / 2] * len(RHA_PTS), 20), [m["artery"]], A)
+    ca_pts = scaled_to(curve(CA_START, CA_END, tuple(W * 2.5), 12), CA_LEN)
+    objs["artery_cystic"] = sc.obj("artery_cystic", sc.tube("ca", ca_pts, [CA_D / 2] * len(ca_pts), 16), [m["artery"]], A)
+
+    # Duodenum and a bed of omental fat with bowel loops behind the field.
+    def gut(name, pts, r, fold):
+        pts = [Vector(a).lerp(Vector(b), f / 4) for a, b in zip(pts, pts[1:]) for f in range(4)] + [Vector(pts[-1])]
+        k_end = len(pts) - 1
+        return sc.tube(name, pts, [r * (1 + fold * math.sin(1.35 * k)) * min(1.0, 0.35 + 0.2 * min(k, k_end - k)) for k in range(k_end + 1)], 36, ref=(0, 0, 1))
+    end = Vector(CBD_PTS[-1])
+    duo = curve(end + Vector((26, -44, -4)), end + Vector((-34, 52, -8)), (-38, -14, -4), 16)
+    objs["bowel_duodenum"] = sc.obj("bowel_duodenum", gut("du", duo, 14.0, 0.05), [plain], A)
+    loops = [gut("l1", curve((-70, -120, -60), (-40, 110, -56), (60, 10, 14), 16), 17, 0.07),
+             gut("l2", curve((-150, -70, -60), (-95, 100, -58), (40, 0, 10), 16), 18, 0.07),
+             gut("l3", curve((-10, 120, -58), (120, 110, -56), (10, -30, 8), 14), 16, 0.07)]
+    objs["environment_bowel_loops"] = sc.obj("environment_bowel_loops", sc.join_meshes("loops", loops), [plain], E)
+
+    def bed(th, s):
+        rr = math.sin(math.pi * s) ** 0.5 if s < 0.5 else math.sin(math.pi * s) ** 0.5
+        x, y = 184 * rr * math.cos(th), 135 * rr * math.sin(th)
+        lump = 5 * math.sin(x / 13.0) * math.cos(y / 11.0) + 3 * math.sin(x / 6.0 + y / 8.0)
+        return (x, y, FLOOR_Z + (13 + lump if s < 0.5 else 0.5))
+    objs["environment_omentum"] = sc.obj("environment_omentum", sc.blob("om", bed, 120, 80), [plain], E)
 
     # Guides: hepatocystic triangle (cystic duct, common hepatic duct, liver edge), fundus grasp site, clip sites.
-    tri = [NECK + Vector((0, 0, 4)), JUNCTION + Vector((0, 0, 4)), Vector(CHD_PTS[0]) + Vector((-10, -10, 6))]
-    c = sum(tri, Vector()) / 3
-    objs["guide_hepatocystic_triangle"] = sc.obj("guide_hepatocystic_triangle", sc.tube(
-        "tri", [c + (p - c) * 0.7 for p in tri] + [c + (tri[0] - c) * 0.7], [3.0] * 4, 6, ref=(0, 0, 1)), [m["guide"]], A)
-    objs["guide_gallbladder_fundus"] = sc.obj("guide_gallbladder_fundus", sc.ellipsoid("gf", (8, 8, 8), tuple(FUNDUS + Vector((0, -4, 12)))), [m["guide"]], A)
-    cd_mid = Vector(CD_PTS[len(CD_PTS) // 3])
+    tri = [NECK + V * 3 + U * 3, JUNCTION + V * 6, at(11, 20, 5)]
+    g = sum(tri, Vector()) / 3
+    objs["guide_hepatocystic_triangle"] = sc.obj("guide_hepatocystic_triangle", rl.loft(
+        "tri", [[tuple(g + (p - g) * 0.8 + W * h) for p in tri] for h in (2.0, 5.5)]), [m["guide"]], A)
+    objs["guide_gallbladder_fundus"] = sc.obj("guide_gallbladder_fundus", sc.ellipsoid("gf", (8, 8, 8), tuple(FUNDUS + GB_AXIS * 12 + W * 17)), [m["guide"]], A)
     ca_mid = Vector(ca_pts[len(ca_pts) // 2])
-    objs["guide_clip_cystic_duct"] = sc.obj("guide_clip_cystic_duct", sc.ellipsoid("cc", (4, 4, 4), tuple(cd_mid)), [m["guide"]], A)
+    objs["guide_clip_cystic_duct"] = sc.obj("guide_clip_cystic_duct", sc.ellipsoid("cc", (3.6, 3.6, 3.6), tuple(cd_mid)), [m["guide"]], A)
     objs["guide_clip_cystic_artery"] = sc.obj("guide_clip_cystic_artery", sc.ellipsoid("ac", (3, 3, 3), tuple(ca_mid)), [m["guide"]], A)
 
-    # Instruments through ports: origin at the tip, shaft back out through the port (rotation baked into the mesh).
-    def through_port(name, port, tip, shaft_r, jaw, mats):
-        d, (x, y) = PORTS[port]
-        axis = (wall_point(x, y) - Vector(tip)).normalized()
-        parts = [sc.tube("s", [(0, 0, jaw), (0, 0, SHAFT_LEN)], [shaft_r, shaft_r], 16, ref=(1, 0, 0)),
-                 sc.cylinder("hd", 9.0, 40.0, (0, 0, SHAFT_LEN), (0, 0, 1), 16)]
-        if jaw:
-            parts += [sc.tube("j1", [(0, 0.6, 0), (0, shaft_r * 0.6, jaw)], [0.5, shaft_r * 0.45], 8),
-                      sc.tube("j2", [(0, -0.6, 0), (0, -shaft_r * 0.6, jaw)], [0.5, shaft_r * 0.45], 8)]
-        me = sc.join_meshes(name, parts)
-        me.transform(axis.to_track_quat("Z", "Y").to_matrix().to_4x4())
-        o = sc.obj(name, me, mats, I, mat_index=lambda p: 1 if p.center.length > (SHAFT_LEN - 1) * sc.MM else 0)
-        o.location = Vector(tip) * sc.MM
-        return o
-    objs["instrument_laparoscope_10mm"] = through_port("instrument_laparoscope_10mm", "umbilical", (95, -40, 15), 5.0, 0, [m["steel"], m["black"]])
-    objs["instrument_grasper_fundus_5mm"] = through_port("instrument_grasper_fundus_5mm", "right_flank_lower",
-                                                         tuple(FUNDUS + Vector((0, -4, 14))), 2.5, 16, [m["steel"], m["black"]])
-    objs["instrument_dissector_5mm"] = through_port("instrument_dissector_5mm", "right_flank_upper", tuple(c + Vector((0, 0, 14))), 2.5, 14,
-                                                    [m["steel"], m["black"]])
-    objs["instrument_clip_applier_10mm"] = through_port("instrument_clip_applier_10mm", "epigastric", tuple(cd_mid + Vector((0, 0, 16))), 5.0, 18,
-                                                        [m["steel"], m["black"]])
+    def instrument(name, port, r, head, handle):
+        """head: [(mesh, material)] along +x with the tip at 0. handle: None for the laparoscope."""
+        rot = axes[port].to_track_quat("X", "Z").to_matrix().to_4x4()
+        o = rl.multi(name, head + [(sc.tube("s", [(26, 0, 0), (70, 0, 0)], [r, r], 24), m["steel"] if handle is None else m["black"])], I, rot, tips[port])
+        L = SHAFT_LEN
+        parts = [(sc.tube("s", [(70, 0, 0), (L, 0, 0)], [r, r], 24), m["steel"] if handle is None else m["black"])]
+        if handle is None:  # eyepiece, light post, camera head
+            parts += [(rl.turned("ocular", [(L, 6), (L + 10, 9), (L + 30, 9), (L + 34, 15), (L + 42, 15)]), m["steel"]),
+                      (sc.cylinder("post", 3.5, 26.0, (L + 18, 0, 6), (0, 0, 1), 20), m["steel"]),
+                      (rl.turned("camera", [(L + 42, 16), (L + 46, 18), (L + 92, 18), (L + 98, 13), (L + 106, 5)]), m["black"])]
+        else:
+            grip = [(L + 18, 0, -4), (L + 22, 0, -30), (L + 30, 0, -62)]
+            lever = [(L + 6, 0, -5), (L - 4, 0, -30), (L - 12, 0, -56)]
+
+            def ring(cx, cz, a, b):
+                pts = [(cx + a * math.cos(q), 0, cz + b * math.sin(q)) for q in (2 * math.pi * k / 28 for k in range(29))]
+                return sc.tube("ring", pts, [2.6] * 29, 12, ref=(0, 1, 0), caps=False)
+            parts += [(rl.turned("knob", [(L - 6, r + 1), (L - 5, 9), (L + 5, 9), (L + 6, 7)], 12), m["black"]),
+                      (rl.turned("body", [(L + 6, 7), (L + 10, 8.5), (L + 24, 8.5), (L + 30, 5)]), m[handle]),
+                      (sc.tube("grip", grip, [(6, 4), (5, 3.5), (4, 3)], 16, ref=(1, 0, 0)), m[handle]),
+                      (sc.tube("lever", lever, [(5, 3.5), (4.2, 3), (3.6, 2.8)], 16, ref=(1, 0, 0)), m[handle]),
+                      (ring(L + 36, -78, 12, 17), m[handle]), (ring(L - 17, -70, 11, 14), m[handle])]
+        tail = rl.multi(name + "_shaft", parts, I, rot)
+        tail.parent = o
+        rl.helper(name + "_axis", o, tuple(axes[port] * 40), I)
+        objs[name], objs[name + "_shaft"] = o, tail
+
+    def jaws(r, length, bend=0.0, teeth=True):
+        out = []
+        for s in (-1, 1):
+            path = [(0, 0.25 * s), (length * 0.25, 0.9 * s), (length * 0.6, r * 0.62 * s), (length, r * 0.45 * s)]
+            out.append(sc.tube("jaw", [(x, y, bend * (1 - x / length) ** 2) for x, y in path],
+                               [(0.35, 0.6), (0.6, r * 0.5), (0.75, r * 0.62), (r * 0.5, r * 0.6)], 14, ref=(0, 1, 0)))
+            if teeth:
+                out += [sc.box("t", (0.5, 0.5, r * 0.8), (length * (0.28 + 0.06 * k), 0.45 * s, bend * 0.3), bevel=0.1) for k in range(6)]
+        return out
+
+    def working_end(r, length, **kw):
+        return [(sc.join_meshes("jaws", jaws(r, length, **kw)), m["steel"]),
+                (sc.tube("clevis", [(length - 2, 0, 0), (length + 3, 0, 0), (26, 0, 0)], [r * 0.75, r * 0.96, r * 0.98], 24), m["steel"])]
+    instrument("instrument_laparoscope_10mm", "umbilical", 5.0, [
+        (rl.turned("tip", [(0, 3.6), (0.2, 4.6), (0.8, 5.0), (26, 5.0)]), m["steel"]), (rl.turned("glass", [(-0.15, 3.4), (0.3, 3.4)]), m["lens"])], None)
+    instrument("instrument_grasper_fundus_5mm", "right_flank_lower", 2.5, working_end(2.5, 18), "handle")
+    instrument("instrument_dissector_5mm", "right_flank_upper", 2.5, working_end(2.5, 16, bend=2.0), "handle")
+    instrument("instrument_clip_applier_10mm", "epigastric", 5.0, working_end(5.0, 20, teeth=False), "black")
+
+    rl.crisp(wall, 40)
+    rl.set_mask(wall, "mask_depth", lambda x, y, z: min(1.0, max(0.0, (1 - math.sqrt((x / DOME[0]) ** 2 + (y / DOME[1]) ** 2 + (z / DOME[2]) ** 2)) / (WALL_T / 165))))
+    for n, name, look, px, ao in (("environment_abdomen_wall", "chole_wall", rl.wall_look, 2048, 0), ("liver_right_lobe", "chole_liver", rl.liver_look, 2048, 0.2),
+                                  ("gallbladder", "chole_gallbladder", rl.gallbladder_look, 1024, 0), ("gallbladder_cystic_duct", "chole_cystic_duct", rl.duct_look, 512, 0),
+                                  ("biliary_common_hepatic_duct", "chole_chd", rl.duct_look, 512, 0), ("biliary_common_bile_duct", "chole_cbd", rl.duct_look, 512, 0),
+                                  ("bowel_duodenum", "chole_duodenum", rl.bowel_look, 1024, 0), ("environment_bowel_loops", "chole_bowel", rl.bowel_look, 1024, 0.3),
+                                  ("environment_omentum", "chole_omentum", rl.omentum_look, 1024, 0.3)):
+        rl.bake_look(objs[n], name, look, px, ao=ao)
+    objs["environment_table"] = sc.obj("environment_table", sc.box("tb", (620, 500, 10), (0, 0, FLOOR_Z - 5.4), bevel=3), [rl.fabric("drape_fabric", (0.20, 0.47, 0.52))], E)
+    rl.planar_uv(objs["environment_table"])
+
+    for n, p in (("environment_abdomen_wall", wall_point(-60, -10)), ("liver_right_lobe", at(40, 60, 1)), ("gallbladder", FUNDUS + GB_AXIS * 45 + W * 15),
+                 ("biliary_common_hepatic_duct", Vector(CHD_PTS[7])), ("biliary_common_bile_duct", Vector(CBD_PTS[5])),
+                 ("artery_right_hepatic", Vector(RHA_PTS[26])), ("bowel_duodenum", Vector(duo[8]) + Vector((0, 0, 13)))):
+        rl.helper(n + "_label", objs[n], tuple(p), A if not n.startswith("env") else E)
 
     sources = {"gallbladder": SRC_GB, "gallbladder_cystic_duct": SRC_CD, "biliary_common_bile_duct": SRC_CBD,
                "artery_cystic": SRC_CA, "guide_hepatocystic_triangle": SRC_CVS}
-    sources.update({n: SRC_PORTS for n in objs if n.startswith("port_")})
+    sources.update({n: SRC_PORTS for n in objs if n.startswith("environment_port_")})
     sc.tag(objs, sources)
+    self_check_targets(objs, {"guide_gallbladder_fundus": tips["right_flank_lower"], "guide_hepatocystic_triangle": tips["right_flank_upper"],
+                              "guide_clip_cystic_duct": tips["epigastric"], "guide_clip_cystic_artery": tips["epigastric"]})
     return scene, pkg, objs, ca_pts
+
+
+def self_check_targets(objs, starts):
+    """Going straight from each tool's start to its target must not pass through an organ's convex contact hull first."""
+    from mathutils.bvhtree import BVHTree
+
+    def hull(n):
+        bm = bmesh.new()
+        bm.from_mesh(objs[n].data)
+        res = bmesh.ops.convex_hull(bm, input=bm.verts)
+        bmesh.ops.delete(bm, geom=res["geom_interior"] + res["geom_unused"], context="VERTS")
+        t = BVHTree.FromBMesh(bm)
+        bm.free()
+        return t
+    hazards = {n: hull(n) for n in ("liver_right_lobe", "gallbladder", "biliary_common_bile_duct", "biliary_common_hepatic_duct", "artery_right_hepatic", "bowel_duodenum")}
+    for guide, start in starts.items():
+        lo, hi = sc.bounds_mm(objs[guide])
+        goal = (Vector(lo) + Vector(hi)) / 2
+        d = (goal - start)
+        entry = hull(guide).ray_cast(start * sc.MM, d.normalized())[3]
+        assert entry is not None, guide
+        for n, t in hazards.items():
+            hit = t.ray_cast(start * sc.MM, d.normalized())[3]
+            assert hit is None or hit > entry, f"{guide}: {n} is in the way ({hit} < {entry})"
 
 
 def self_check(objs, ca_pts):
@@ -185,7 +312,7 @@ def self_check(objs, ca_pts):
     gb = sc.dims_mm(objs["gallbladder"])
     assert max(gb) >= GB_LEN * 0.8, gb  # bounding box of a tilted pear: sanity only
     for name, (d, _) in PORTS.items():
-        lo, hi = sc.bounds_mm(objs[f"port_trocar_{name}"])
+        lo, hi = sc.bounds_mm(objs[f"environment_port_trocar_{name}"])
         assert min(hi[0] - lo[0], hi[1] - lo[1]) >= d, name
     # the cystic duct must leave the gallbladder neck and end on the bile duct junction
     assert (Vector(CD_PTS[0]) - NECK).length < 1e-3 and (Vector(CBD_PTS[0]) - JUNCTION).length < 1e-3
@@ -201,7 +328,7 @@ def procedure():
         "validationStatus": "draft",
         "disclaimer": "Draft, not clinically reviewed. Illustrative organ shapes and layout, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
         "anatomy": [
-            {"id": "abdominal-wall", "name": "Abdominal wall (insufflated)", "node": "abdomen_wall", "provenance": "unverified, visual"},
+            {"id": "abdominal-wall", "name": "Abdominal wall (insufflated)", "node": "environment_abdomen_wall", "provenance": "unverified, visual"},
             {"id": "liver", "name": "Liver, right lobe", "node": "liver_right_lobe", "provenance": "unverified, visual shape and size"},
             {"id": "gallbladder", "name": "Gallbladder", "node": "gallbladder", "provenance": SRC_GB},
             {"id": "cystic-duct", "name": "Cystic duct", "node": "gallbladder_cystic_duct", "provenance": SRC_CD},
@@ -281,7 +408,7 @@ def main():
     sc.export(scene, pkg, PKG, BLEND)
     sc.write_json(PKG, "procedure.json", procedure())
     sc.write_provenance(PKG, objs, {
-        "geometry": "ILLUSTRATIVE organ shapes and layout (swept ducts/vessels, ellipsoid liver), not imaging-derived. Not for clinical use.",
+        "geometry": "ILLUSTRATIVE organ shapes and layout (swept ducts/vessels, smoothed lobe-shaped liver drawn lifted, cut-away abdominal wall, baked procedural textures), not imaging-derived. Not for clinical use.",
         "generator": "app/pipeline/blender/assets/build_sim_lap_chole.py",
         "units": "metres in the glb (+Y up, glTF); values below in mm",
         "dimensions": {
@@ -296,13 +423,14 @@ def main():
             "insufflationPressure": sc.sourced(12.0, "mmHg", "12-15 mmHg reported; low-pressure 10-12 mmHg studied (search summary, NBK448145 and others)"),
         },
     })
-    inside_hide = ["abdomen_wall"] + [n for n in objs if n.startswith("port_")]
+    tools = [n for n in objs if n.startswith("instrument_")]
+    outside = ["environment_abdomen_wall"] + [n for n in objs if n.startswith("environment_port_")]
+    f = O + V * 22
     sc.render_previews(scene, objs, [
-        ("overview.png", (-150, -520, 330), (60, -30, 0), (), (), -1000),
-        ("operative_field.png", (-90, -170, 30), (110, -40, -20), inside_hide + ["instrument_laparoscope_10mm"], (), -1000),
-        ("biliary_anatomy.png", (150, -40, 110), (150, -30, -40), inside_hide + ["liver_right_lobe"] +
-         [n for n in objs if n.startswith("instrument_")], (), -1000),
-    ], "lap_chole")
+        ("overview.png", (-260, -620, 430), (40, -20, 20), (), (), -1000),
+        ("operative_field.png", tuple(f + Vector((-95, -175, 150))), tuple(f), outside + ["instrument_laparoscope_10mm", "instrument_laparoscope_10mm_shaft"], (), -1000),
+        ("biliary_anatomy.png", tuple(O + W * 120 + V * 20), tuple(O + V * 6), outside + tools, (), -1000),
+    ], "lap_chole", env=rl.studio_env())
     print("[build] done")
 
 

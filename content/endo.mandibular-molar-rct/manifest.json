@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "endo.mandibular-molar-rct",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Root canal: mandibular first molar (draft)",
   "anatomicalRegion": "Mandible, first molar (illustrative)",
   "procedureCategory": "Endodontics",
@@ -13,26 +13,26 @@
   "files": [
     {
       "path": "endo.mandibular-molar-rct.glb",
-      "sha256": "c180bb4d451e78959e7abeec4bc5109cb9f003cfb5c061d147cccea9ea9d0966",
-      "size": 529792,
+      "sha256": "e857575bb48e525d1bdf989d341d61e8401fc8d157e47a9104c123099ba8319d",
+      "size": 4650848,
       "kind": "model"
     },
     {
       "path": "export-info.json",
-      "sha256": "e646e67ec3144c5ea04c4248ec91f4ff74e028dcbf1df869475faf4265e20ac8",
-      "size": 400,
+      "sha256": "7af27b844203e8795a86896c9b1d547b8e128fdc611b8a79822b7cbf632f4bac",
+      "size": 383,
       "kind": "config"
     },
     {
       "path": "procedure.json",
-      "sha256": "e3fa97c12e58847a70cdfa14886ddbca9969fb69b900445446946063555f3aa4",
-      "size": 7814,
+      "sha256": "ae88c03bf6a2b64d3ff6004772bb5aab32904c216ced3ddac45fd8d960cd7f56",
+      "size": 8016,
       "kind": "config"
     },
     {
       "path": "provenance.json",
-      "sha256": "79e9f6407dc8a8eeed18ab870e3549800929316b5172fdb5ba3f3ff55f7eaeea",
-      "size": 4463,
+      "sha256": "a6cc6a721845a4a9daf5e4d7502fc41d529c852e53ce7d331e3748dd84d39ef3",
+      "size": 4632,
       "kind": "config"
     }
   ],

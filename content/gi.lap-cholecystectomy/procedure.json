@@ -8,7 +8,7 @@
     {
       "id": "abdominal-wall",
       "name": "Abdominal wall (insufflated)",
-      "node": "abdomen_wall",
+      "node": "environment_abdomen_wall",
       "provenance": "unverified, visual"
     },
     {
