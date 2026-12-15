@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "endo.root-canal-access",
+  "title": "Root canal treatment: access, working length, shaping, obturation (single-canal incisor)",
+  "validationStatus": "draft",
+  "disclaimer": "Draft, not clinically reviewed. Illustrative geometry, not CT-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+  "anatomy": [
+    { "id": "enamel", "name": "Enamel (crown)", "node": "tooth_11_enamel", "provenance": "Illustrative lofted tooth from dataset means, labio-lingual shape visual only (provenance.json); not CT-derived" },
+    { "id": "dentin", "name": "Dentin and root", "node": "tooth_11_dentin", "provenance": "Illustrative lofted tooth from dataset means, labio-lingual shape visual only (provenance.json); not CT-derived" },
+    { "id": "pulp-chamber", "name": "Pulp chamber", "node": "tooth_11_pulp_chamber", "provenance": "Illustrative, prototype game values (ToothData.cs); not CT-derived" },
+    { "id": "canal", "name": "Root canal", "node": "tooth_11_canal", "provenance": "Illustrative, length/curvature/apical diameter from dataset means; not CT-derived" },
+    { "id": "holder", "name": "Gum and jaw (visual only)", "node": "holder_training_block", "provenance": "Visual only, not anatomical" },
+    { "id": "adjacent-teeth", "name": "Neighbouring teeth (visual only)", "node": "environment_adjacent_teeth", "provenance": "Visual only: scaled copies of the illustrative tooth" }
+  ],
+  "instruments": [
+    {
+      "id": "access-bur", "name": "Access bur", "node": "instrument_access_bur",
+      "dimensions": {
+        "headDiameter": { "value": 1.6, "unit": "mm", "source": "unverified" },
+        "headLength": { "value": 4.0, "unit": "mm", "source": "unverified" },
+        "shankDiameter": { "value": 1.6, "unit": "mm", "source": "unverified" },
+        "overallLength": { "value": 21.0, "unit": "mm", "source": "unverified" }
+      }
+    },
+    {
+      "id": "k-file-15", "name": "K-file ISO 15", "node": "instrument_kfile_15",
+      "dimensions": {
+        "tipDiameter": { "value": 0.15, "unit": "mm", "source": "unverified" },
+        "taper": { "value": 0.02, "unit": "mm/mm", "source": "unverified" },
+        "cuttingLength": { "value": 16.0, "unit": "mm", "source": "unverified" },
+        "lengthTipToHandle": { "value": 25.0, "unit": "mm", "source": "unverified" }
+      }
+    },
+    {
+      "id": "gutta-percha-30", "name": "Gutta-percha point ISO 30", "node": "instrument_gutta_percha_30",
+      "dimensions": {
+        "tipDiameter": { "value": 0.30, "unit": "mm", "source": "unverified" },
+        "taper": { "value": 0.02, "unit": "mm/mm", "source": "unverified" },
+        "length": { "value": 28.0, "unit": "mm", "source": "unverified" }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "access-opening", "title": "Access opening",
+      "goal": "Open the crown with the bur until the pulp chamber is reached.",
+      "instruments": ["access-bur"],
+      "completeOn": { "event": "chamber_reached" }
+    },
+    {
+      "id": "working-length", "title": "Working length",
+      "goal": "Advance the file along the canal and record a working length.",
+      "instruments": ["k-file-15"],
+      "completeOn": "manual"
+    },
+    {
+      "id": "cleaning-shaping", "title": "Cleaning and shaping",
+      "goal": "Work the file along the canal to the recorded working length.",
+      "instruments": ["k-file-15"],
+      "completeOn": "manual"
+    },
+    {
+      "id": "obturation", "title": "Obturation",
+      "goal": "Place the gutta-percha point in the canal to the recorded working length.",
+      "instruments": ["gutta-percha-30"],
+      "completeOn": "manual"
+    }
+  ],
+  "errors": [
+    {
+      "id": "perforation", "name": "Perforation",
+      "definition": "An instrument tip passes from inside the pulp chamber or canal through the outer surface of tooth_11_dentin (geometric contact event, no force model).",
+      "event": "perforation"
+    },
+    {
+      "id": "over-instrumentation", "name": "Over-instrumentation",
+      "definition": "A file or gutta-percha tip is advanced past the apical end of tooth_11_canal (the modelled apex).",
+      "event": "apex_overshoot"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "step-duration", "name": "Time per step", "unit": "s",
+      "definition": "Time from step start to step completion, reported for each step.",
+      "source": "Descriptive measure; no reference value (Literature & Research/architecture/10 section 5)"
+    },
+    {
+      "id": "max-overshoot-beyond-wl", "name": "Maximum overshoot beyond working length", "unit": "mm",
+      "definition": "Largest distance an instrument tip was advanced past the recorded working length, measured along the canal; 0 if never past it.",
+      "source": "Descriptive measure; no reference value (Literature & Research/architecture/10 section 5)"
+    },
+    {
+      "id": "error-event-count", "name": "Number of error events", "unit": "count",
+      "definition": "Number of perforation and apex_overshoot events emitted during the session.",
+      "source": "Descriptive measure; no reference value (Literature & Research/architecture/10 section 5)"
+    },
+    {
+      "id": "max-canal-depth", "name": "Maximum instrument depth into the canal", "unit": "mm",
+      "definition": "Largest distance an instrument tip travelled from where it entered tooth_11_canal, in model millimetres (independent of AR display scale).",
+      "source": "Descriptive measure; no reference value (Literature & Research/architecture/10 section 5)",
+      "compute": { "kind": "max", "event": "canal_exited", "field": "maxDepthMm" }
+    }
+  ],
+  "zones": [
+    { "node": "tooth_11_pulp_chamber", "enterEvent": "chamber_reached" },
+    { "node": "tooth_11_canal", "enterEvent": "canal_entered", "exitEvent": "canal_exited" }
+  ]
+}

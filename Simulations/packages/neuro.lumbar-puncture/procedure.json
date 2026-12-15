@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "id": "neuro.lumbar-puncture",
+  "title": "Lumbar puncture at L3-L4 (midline approach)",
+  "validationStatus": "draft",
+  "disclaimer": "Draft, not clinically reviewed. Illustrative parametric spine, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+  "anatomy": [
+    {
+      "id": "skin",
+      "name": "Skin",
+      "node": "back_skin",
+      "provenance": "unverified thickness"
+    },
+    {
+      "id": "subcutaneous",
+      "name": "Subcutaneous tissue",
+      "node": "back_subcutaneous",
+      "provenance": "unverified thickness"
+    },
+    {
+      "id": "supraspinous",
+      "name": "Supraspinous ligament",
+      "node": "spine_supraspinous_ligament",
+      "provenance": "unverified, visual"
+    },
+    {
+      "id": "interspinous-l3-l4",
+      "name": "Interspinous ligament L3-L4",
+      "node": "spine_interspinous_ligament_l3_l4",
+      "provenance": "unverified, visual"
+    },
+    {
+      "id": "flavum-l3-l4",
+      "name": "Ligamentum flavum L3-L4",
+      "node": "spine_ligamentum_flavum_l3_l4",
+      "provenance": "Ligamentum flavum mean 3.1 mm (SD 0.8) at half-length, MRI of 21 normal lumbar spines (AJNR 2010;31(10):1813); depth: Skin to ligamentum flavum 4.4 cm (BMI < 25) vs 6.4 cm (BMI > 30), ultrasound, review (search summary, PMC4147196 / related); non-obese value used"
+    },
+    {
+      "id": "epidural",
+      "name": "Epidural space",
+      "node": "spine_epidural_space",
+      "provenance": "unverified depth"
+    },
+    {
+      "id": "dura",
+      "name": "Dura / thecal sac",
+      "node": "spine_dura_thecal_sac",
+      "provenance": "unverified diameter"
+    },
+    {
+      "id": "csf",
+      "name": "Subarachnoid space (CSF)",
+      "node": "spine_csf_subarachnoid",
+      "provenance": "unverified"
+    },
+    {
+      "id": "cauda-equina",
+      "name": "Cauda equina",
+      "node": "spine_cauda_equina",
+      "provenance": "unverified, visual layout"
+    },
+    {
+      "id": "conus",
+      "name": "Conus medullaris",
+      "node": "spine_conus_medullaris",
+      "provenance": "unverified level"
+    },
+    {
+      "id": "l2-vertebra",
+      "name": "L2 vertebra",
+      "node": "spine_l2_vertebra",
+      "provenance": "unverified (reuses L3/L4 values)"
+    },
+    {
+      "id": "l3-vertebra",
+      "name": "L3 vertebra",
+      "node": "spine_l3_vertebra",
+      "provenance": "L3 superior endplate width 45.9 +/- 4.2 mm, depth 33.3 +/- 2.8 mm; L4 width 47.7 mm, depth 33.9 mm (CT endplate morphometry, Thieme 10.1055/s-0044-1796668, search summary)"
+    },
+    {
+      "id": "l4-vertebra",
+      "name": "L4 vertebra",
+      "node": "spine_l4_vertebra",
+      "provenance": "L3 superior endplate width 45.9 +/- 4.2 mm, depth 33.3 +/- 2.8 mm; L4 width 47.7 mm, depth 33.9 mm (CT endplate morphometry, Thieme 10.1055/s-0044-1796668, search summary)"
+    },
+    {
+      "id": "l5-vertebra",
+      "name": "L5 vertebra",
+      "node": "spine_l5_vertebra",
+      "provenance": "unverified (reuses L3/L4 values)"
+    },
+    {
+      "id": "muscle-left",
+      "name": "Paraspinal muscles, left",
+      "node": "back_paraspinal_muscle_left",
+      "provenance": "unverified, visual"
+    },
+    {
+      "id": "muscle-right",
+      "name": "Paraspinal muscles, right",
+      "node": "back_paraspinal_muscle_right",
+      "provenance": "unverified, visual"
+    },
+    {
+      "id": "drape",
+      "name": "Sterile drape",
+      "node": "environment_drape",
+      "provenance": "Visual only"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "spinal-needle-22g",
+      "name": "Spinal needle 22G 90 mm (Quincke)",
+      "node": "instrument_spinal_needle_22g",
+      "dimensions": {
+        "outerDiameter": {
+          "value": 0.7,
+          "unit": "mm",
+          "source": "BD Quincke spinal needle 405256: 22G (0.70 mm) x 3.50 in (90 mm), black hub (bd.com product page)"
+        },
+        "length": {
+          "value": 90.0,
+          "unit": "mm",
+          "source": "BD Quincke spinal needle 405256: 22G (0.70 mm) x 3.50 in (90 mm), black hub (bd.com product page)"
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "position-landmarks",
+      "title": "Position and landmarks",
+      "goal": "Position the patient and palpate the landmarks to find the L3-L4 interspace.",
+      "completeOn": "manual"
+    },
+    {
+      "id": "skin-entry",
+      "title": "Midline skin entry",
+      "goal": "Enter the skin at the marked L3-L4 midline site.",
+      "instruments": [
+        "spinal-needle-22g"
+      ],
+      "completeOn": {
+        "event": "entry_site_entered"
+      }
+    },
+    {
+      "id": "advance-ligaments",
+      "title": "Advance through ligaments",
+      "goal": "Advance in the midline through the supraspinous and interspinous ligaments to the ligamentum flavum.",
+      "instruments": [
+        "spinal-needle-22g"
+      ],
+      "completeOn": {
+        "event": "flavum_entered"
+      }
+    },
+    {
+      "id": "dural-puncture",
+      "title": "Dural puncture",
+      "goal": "Advance through the epidural space and dura until the tip is in the CSF.",
+      "instruments": [
+        "spinal-needle-22g"
+      ],
+      "completeOn": {
+        "event": "csf_reached"
+      }
+    },
+    {
+      "id": "collect-withdraw",
+      "title": "Collect and withdraw",
+      "goal": "Collect the CSF sample and withdraw the needle.",
+      "completeOn": "manual"
+    }
+  ],
+  "errors": [
+    {
+      "id": "bone-contact",
+      "name": "Bone contact",
+      "definition": "The needle tip enters any spine_*_vertebra mesh (redirect needed). Geometric contact, no force model.",
+      "event": "bone_contact"
+    },
+    {
+      "id": "nerve-root-contact",
+      "name": "Nerve root contact",
+      "definition": "The needle tip enters spine_cauda_equina.",
+      "event": "nerve_root_contact"
+    },
+    {
+      "id": "conus-contact",
+      "name": "Conus medullaris contact",
+      "definition": "The needle tip enters spine_conus_medullaris (level too high).",
+      "event": "conus_entered"
+    },
+    {
+      "id": "disc-contact",
+      "name": "Passed through the sac into the disc",
+      "definition": "The needle tip enters the L3-L4 disc (too deep).",
+      "event": "disc_entered"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "step-duration",
+      "name": "Time per step",
+      "unit": "s",
+      "definition": "Time from step start to completion, per step.",
+      "source": "Descriptive measure; no reference value (Literature & Research/architecture/10 section 5)"
+    },
+    {
+      "id": "skin-punctures",
+      "name": "Skin punctures",
+      "unit": "count",
+      "definition": "Number of times the needle entered back_skin.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "count",
+        "event": "skin_punctured"
+      }
+    },
+    {
+      "id": "bone-contacts",
+      "name": "Bone contacts",
+      "unit": "count",
+      "definition": "Number of bone_contact events.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "count",
+        "event": "bone_contact"
+      }
+    },
+    {
+      "id": "max-csf-depth",
+      "name": "Maximum depth inside the CSF space",
+      "unit": "mm",
+      "definition": "Largest distance the tip travelled inside spine_csf_subarachnoid before leaving it.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "max",
+        "event": "csf_exited",
+        "field": "maxDepthMm"
+      }
+    }
+  ],
+  "zones": [
+    {
+      "node": "back_skin",
+      "enterEvent": "skin_punctured"
+    },
+    {
+      "node": "guide_l3_l4_entry",
+      "enterEvent": "entry_site_entered"
+    },
+    {
+      "node": "spine_ligamentum_flavum_l3_l4",
+      "enterEvent": "flavum_entered"
+    },
+    {
+      "node": "spine_csf_subarachnoid",
+      "enterEvent": "csf_reached",
+      "exitEvent": "csf_exited"
+    },
+    {
+      "node": "spine_cauda_equina",
+      "enterEvent": "nerve_root_contact"
+    },
+    {
+      "node": "spine_conus_medullaris",
+      "enterEvent": "conus_entered"
+    },
+    {
+      "node": "spine_disc_l3_l4",
+      "enterEvent": "disc_entered"
+    },
+    {
+      "node": "spine_l2_vertebra",
+      "enterEvent": "bone_contact"
+    },
+    {
+      "node": "spine_l3_vertebra",
+      "enterEvent": "bone_contact"
+    },
+    {
+      "node": "spine_l4_vertebra",
+      "enterEvent": "bone_contact"
+    },
+    {
+      "node": "spine_l5_vertebra",
+      "enterEvent": "bone_contact"
+    }
+  ]
+}

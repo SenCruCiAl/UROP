@@ -1,0 +1,9 @@
+# Build context is Code/: send only what the image needs, so no secrets or other apps reach it.
+*
+!backend/pyproject.toml
+!backend/app
+!backend/scripts
+!database
+**/__pycache__
+**/*.pem
+**/.env

@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "id": "vasc.iv-cannulation-forearm",
+  "title": "Peripheral IV cannulation: cephalic vein, forearm",
+  "validationStatus": "draft",
+  "disclaimer": "Draft, not clinically reviewed. Illustrative layered forearm segment, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+  "anatomy": [
+    {
+      "id": "skin",
+      "name": "Skin (epidermis + dermis)",
+      "node": "forearm_skin",
+      "provenance": "Forearm full-thickness skin ~1.68-1.73 mm, very high-frequency ultrasound, Chinese adults (QIMS, qims.amegroups.org/article/view/137923)"
+    },
+    {
+      "id": "subcutaneous",
+      "name": "Subcutaneous tissue",
+      "node": "forearm_subcutaneous",
+      "provenance": "Arm subcutaneous tissue 10.77 +/- 5.62 mm, pooled review table (PMC6822791 Tab1); arm, not forearm; indicative only"
+    },
+    {
+      "id": "muscle",
+      "name": "Muscle (non-anatomical base layer)",
+      "node": "forearm_muscle_layer",
+      "provenance": "unverified, visual"
+    },
+    {
+      "id": "cephalic-vein",
+      "name": "Cephalic vein (wall)",
+      "node": "forearm_vein_cephalic",
+      "provenance": "Cephalic vein diameter ~0.37 cm, depth ~0.19 cm, preoperative ultrasound mapping n=114 (PMC7427647 table 5); age range not stated"
+    },
+    {
+      "id": "vein-lumen",
+      "name": "Vein lumen",
+      "node": "forearm_vein_lumen",
+      "provenance": "Cephalic vein diameter ~0.37 cm, depth ~0.19 cm, preoperative ultrasound mapping n=114 (PMC7427647 table 5); age range not stated; wall thickness unverified"
+    },
+    {
+      "id": "tourniquet",
+      "name": "Tourniquet",
+      "node": "environment_tourniquet",
+      "provenance": "Visual only"
+    },
+    {
+      "id": "drape",
+      "name": "Drapes",
+      "node": "environment_drape",
+      "provenance": "Visual only"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "iv-needle-20g",
+      "name": "Introducer needle",
+      "node": "instrument_iv_needle_20g",
+      "dimensions": {
+        "bevelBeyondCatheter": {
+          "value": 1.5,
+          "unit": "mm",
+          "source": "unverified"
+        }
+      }
+    },
+    {
+      "id": "iv-catheter-20g",
+      "name": "IV catheter 20G (pink)",
+      "node": "instrument_iv_catheter_20g",
+      "dimensions": {
+        "outerDiameter": {
+          "value": 1.1,
+          "unit": "mm",
+          "source": "20G peripheral IV catheter OD 1.1 mm x 32 mm, pink (Vygon Biovalve Safe catalogue; BD Insyte 20G OD 1.092 mm)"
+        },
+        "catheterLength": {
+          "value": 32.0,
+          "unit": "mm",
+          "source": "20G peripheral IV catheter OD 1.1 mm x 32 mm, pink (Vygon Biovalve Safe catalogue; BD Insyte 20G OD 1.092 mm)"
+        },
+        "insertionAngle": {
+          "value": 20.0,
+          "unit": "deg",
+          "source": "unverified"
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "tourniquet",
+      "title": "Apply tourniquet",
+      "goal": "Apply the tourniquet proximal to the site so the vein fills.",
+      "completeOn": "manual"
+    },
+    {
+      "id": "site-prep",
+      "title": "Select and prepare site",
+      "goal": "Identify the cephalic vein and prepare the skin over it.",
+      "completeOn": "manual"
+    },
+    {
+      "id": "venepuncture",
+      "title": "Venepuncture",
+      "goal": "Insert the needle at a low angle until its tip enters the vein lumen.",
+      "instruments": [
+        "iv-needle-20g",
+        "iv-catheter-20g"
+      ],
+      "completeOn": {
+        "event": "vein_entered"
+      }
+    },
+    {
+      "id": "advance-catheter",
+      "title": "Advance catheter",
+      "goal": "Advance the catheter off the needle into the vein and withdraw the needle.",
+      "instruments": [
+        "iv-catheter-20g"
+      ],
+      "completeOn": "manual"
+    },
+    {
+      "id": "release-secure",
+      "title": "Release and secure",
+      "goal": "Release the tourniquet and secure the catheter.",
+      "completeOn": "manual"
+    }
+  ],
+  "errors": [
+    {
+      "id": "deep-overshoot",
+      "name": "Needle too deep",
+      "definition": "The needle tip enters forearm_muscle_layer (passed through the vein or missed it deep). Geometric contact, no force model.",
+      "event": "muscle_entered"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "step-duration",
+      "name": "Time per step",
+      "unit": "s",
+      "definition": "Time from step start to completion, per step.",
+      "source": "Descriptive measure; no reference value (Literature & Research/architecture/10 section 5)"
+    },
+    {
+      "id": "skin-punctures",
+      "name": "Skin punctures",
+      "unit": "count",
+      "definition": "Number of times a needle tip entered forearm_skin.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "count",
+        "event": "skin_punctured"
+      }
+    },
+    {
+      "id": "deep-overshoots",
+      "name": "Deep overshoots",
+      "unit": "count",
+      "definition": "Number of muscle_entered events.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "count",
+        "event": "muscle_entered"
+      }
+    },
+    {
+      "id": "max-lumen-depth",
+      "name": "Maximum travel inside the vein lumen",
+      "unit": "mm",
+      "definition": "Largest distance the tip travelled inside forearm_vein_lumen before leaving it.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "max",
+        "event": "lumen_exited",
+        "field": "maxDepthMm"
+      }
+    }
+  ],
+  "zones": [
+    {
+      "node": "forearm_skin",
+      "enterEvent": "skin_punctured"
+    },
+    {
+      "node": "forearm_vein_lumen",
+      "enterEvent": "vein_entered",
+      "exitEvent": "lumen_exited"
+    },
+    {
+      "node": "forearm_muscle_layer",
+      "enterEvent": "muscle_entered"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 *.sh text eol=lf
 # The runtime checks the size and hash of every package file, so line endings must never change.
-content/**/*.json text eol=lf
+Simulations/packages/**/*.json text eol=lf
 *.hdr filter=lfs diff=lfs merge=lfs -text
-app/pipeline/blender/assets/textures/*.jpg filter=lfs diff=lfs merge=lfs -text
+Simulations/pipeline/blender/assets/textures/*.jpg filter=lfs diff=lfs merge=lfs -text
 *.glb filter=lfs diff=lfs merge=lfs -text
 *.blend filter=lfs diff=lfs merge=lfs -text
