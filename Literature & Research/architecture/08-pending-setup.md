@@ -34,4 +34,4 @@ Status: 2026-11-18. Nothing here has been run. Each item needs explicit approval
 
 ## Not to do without asking
 
-Deleting or overwriting files, any `git push` or GitHub action, installing outside Claude Code plugins, upgrading the Unity Editor version, changing `ProjectSettings` or `Packages/manifest.json`.
+Deleting or overwriting files, any `git push` or GitHub action, installing new software, upgrading the Unity Editor version, changing `ProjectSettings` or `Packages/manifest.json`.
