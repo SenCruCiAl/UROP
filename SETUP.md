@@ -24,6 +24,7 @@ git --version; docker --version; node --version; uv --version
 ## 2. Get the code
 
 ```powershell
+git lfs install
 git clone https://github.com/SenCruCiAl/UROP.git
 cd UROP
 ```

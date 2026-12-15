@@ -38,3 +38,6 @@ unity/runtime-build.log
 
 # Python packaging leftovers
 *.egg-info/
+
+# Files parked for manual deletion
+/_to_delete/

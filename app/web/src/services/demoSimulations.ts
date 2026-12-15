@@ -6,7 +6,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
   {
     "id": "vasc.iv-cannulation-forearm",
     "title": "Demo: peripheral IV cannulation (forearm)",
-    "description": "Insert a 20G cannula into the cephalic vein of a layered forearm tissue pad. Demo 1 of 5: one needle, one target. Draft content: not clinically reviewed.",
+    "description": "Insert a 20G cannula into the cephalic vein of a layered, draped forearm. Demo 1 of 5: one needle, one target. Draft content: not clinically reviewed.",
     "anatomicalRegion": "Upper limb / forearm",
     "procedureCategory": "Vascular access",
     "trainingLevel": "foundation",
@@ -14,7 +14,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       "desktop"
     ],
     "availability": "available",
-    "latestVersion": "0.1.0",
+    "latestVersion": "0.2.0",
     "validation": {
       "status": "draft",
       "notes": "Demo package. Not reviewed by clinicians."
@@ -43,30 +43,30 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       {
         "path": "export-info.json",
         "kind": "config",
-        "sizeBytes": 407
+        "sizeBytes": 390
       },
       {
         "path": "procedure.json",
         "kind": "config",
-        "sizeBytes": 5609
+        "sizeBytes": 5882
       },
       {
         "path": "provenance.json",
         "kind": "config",
-        "sizeBytes": 2254
+        "sizeBytes": 2616
       },
       {
         "path": "vasc.iv-cannulation-forearm.glb",
         "kind": "model",
-        "sizeBytes": 68068
+        "sizeBytes": 8652232
       }
     ],
     "versions": [
       {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "releasedAt": "2026-12-09T00:00:00Z",
         "minRuntime": "0.1.0",
-        "sizeBytes": 76338,
+        "sizeBytes": 8661120,
         "validation": {
           "status": "draft",
           "notes": "Demo package. Not reviewed by clinicians."
@@ -75,7 +75,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
         "procedure": {
           "title": "Peripheral IV cannulation: cephalic vein, forearm",
           "validationStatus": "draft",
-          "disclaimer": "Draft, not clinically reviewed. Illustrative layered tissue pad, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+          "disclaimer": "Draft, not clinically reviewed. Illustrative layered forearm segment, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
           "steps": [
             {
               "id": "tourniquet",
@@ -105,12 +105,12 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
           ],
           "instruments": [
             {
-              "id": "iv-catheter-20g",
-              "name": "IV catheter 20G (pink)"
-            },
-            {
               "id": "iv-needle-20g",
               "name": "Introducer needle"
+            },
+            {
+              "id": "iv-catheter-20g",
+              "name": "IV catheter 20G (pink)"
             }
           ],
           "metrics": [
@@ -147,7 +147,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
     "procedure": {
       "title": "Peripheral IV cannulation: cephalic vein, forearm",
       "validationStatus": "draft",
-      "disclaimer": "Draft, not clinically reviewed. Illustrative layered tissue pad, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+      "disclaimer": "Draft, not clinically reviewed. Illustrative layered forearm segment, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
       "steps": [
         {
           "id": "tourniquet",
@@ -177,12 +177,12 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       ],
       "instruments": [
         {
-          "id": "iv-catheter-20g",
-          "name": "IV catheter 20G (pink)"
-        },
-        {
           "id": "iv-needle-20g",
           "name": "Introducer needle"
+        },
+        {
+          "id": "iv-catheter-20g",
+          "name": "IV catheter 20G (pink)"
         }
       ],
       "metrics": [
@@ -226,7 +226,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       "desktop"
     ],
     "availability": "available",
-    "latestVersion": "0.1.0",
+    "latestVersion": "0.2.0",
     "validation": {
       "status": "draft",
       "notes": "Demo package. Not reviewed by clinicians."
@@ -234,10 +234,14 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
     "estimatedMinutes": null,
     "coverage": [
       "Inspect and prepare wound",
-      "Suture 1",
-      "Suture 2",
-      "Suture 3",
-      "Suture 4",
+      "Suture 1: enter",
+      "Suture 1: cross and exit",
+      "Suture 2: enter",
+      "Suture 2: cross and exit",
+      "Suture 3: enter",
+      "Suture 3: cross and exit",
+      "Suture 4: enter",
+      "Suture 4: cross and exit",
       "Check closure"
     ],
     "hardware": [
@@ -256,30 +260,30 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       {
         "path": "export-info.json",
         "kind": "config",
-        "sizeBytes": 398
+        "sizeBytes": 381
       },
       {
         "path": "procedure.json",
         "kind": "config",
-        "sizeBytes": 8511
+        "sizeBytes": 10170
       },
       {
         "path": "provenance.json",
         "kind": "config",
-        "sizeBytes": 2745
+        "sizeBytes": 2964
       },
       {
         "path": "skin.laceration-suturing.glb",
         "kind": "model",
-        "sizeBytes": 239388
+        "sizeBytes": 6716688
       }
     ],
     "versions": [
       {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "releasedAt": "2026-12-09T00:00:00Z",
         "minRuntime": "0.1.0",
-        "sizeBytes": 251042,
+        "sizeBytes": 6730203,
         "validation": {
           "status": "draft",
           "notes": "Demo package. Not reviewed by clinicians."
@@ -288,7 +292,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
         "procedure": {
           "title": "Simple interrupted suturing of a linear skin laceration",
           "validationStatus": "draft",
-          "disclaimer": "Draft, not clinically reviewed. Illustrative layered skin pad, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+          "disclaimer": "Draft, not clinically reviewed. Illustrative layered skin patch, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
           "steps": [
             {
               "id": "inspect",
@@ -296,24 +300,44 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
               "goal": "Inspect the laceration and prepare the field before closure."
             },
             {
-              "id": "suture-1",
-              "title": "Suture 1",
-              "goal": "Enter at target 1 on the near side, pass through the wound, and exit at target 1 on the far side; tie the knot."
+              "id": "suture-1-enter",
+              "title": "Suture 1: enter",
+              "goal": "Place the needle point on the green entry dot 1 on the near side and push it into the skin."
             },
             {
-              "id": "suture-2",
-              "title": "Suture 2",
-              "goal": "Enter at target 2 on the near side, pass through the wound, and exit at target 2 on the far side; tie the knot."
+              "id": "suture-1-exit",
+              "title": "Suture 1: cross and exit",
+              "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 1 on the far side; tie the knot."
             },
             {
-              "id": "suture-3",
-              "title": "Suture 3",
-              "goal": "Enter at target 3 on the near side, pass through the wound, and exit at target 3 on the far side; tie the knot."
+              "id": "suture-2-enter",
+              "title": "Suture 2: enter",
+              "goal": "Place the needle point on the green entry dot 2 on the near side and push it into the skin."
             },
             {
-              "id": "suture-4",
-              "title": "Suture 4",
-              "goal": "Enter at target 4 on the near side, pass through the wound, and exit at target 4 on the far side; tie the knot."
+              "id": "suture-2-exit",
+              "title": "Suture 2: cross and exit",
+              "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 2 on the far side; tie the knot."
+            },
+            {
+              "id": "suture-3-enter",
+              "title": "Suture 3: enter",
+              "goal": "Place the needle point on the green entry dot 3 on the near side and push it into the skin."
+            },
+            {
+              "id": "suture-3-exit",
+              "title": "Suture 3: cross and exit",
+              "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 3 on the far side; tie the knot."
+            },
+            {
+              "id": "suture-4-enter",
+              "title": "Suture 4: enter",
+              "goal": "Place the needle point on the green entry dot 4 on the near side and push it into the skin."
+            },
+            {
+              "id": "suture-4-exit",
+              "title": "Suture 4: cross and exit",
+              "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 4 on the far side; tie the knot."
             },
             {
               "id": "check-closure",
@@ -338,7 +362,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
           "metrics": [
             {
               "id": "step-duration",
-              "name": "Time per suture",
+              "name": "Time per step",
               "unit": "s"
             },
             {
@@ -364,7 +388,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
     "procedure": {
       "title": "Simple interrupted suturing of a linear skin laceration",
       "validationStatus": "draft",
-      "disclaimer": "Draft, not clinically reviewed. Illustrative layered skin pad, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+      "disclaimer": "Draft, not clinically reviewed. Illustrative layered skin patch, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
       "steps": [
         {
           "id": "inspect",
@@ -372,24 +396,44 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
           "goal": "Inspect the laceration and prepare the field before closure."
         },
         {
-          "id": "suture-1",
-          "title": "Suture 1",
-          "goal": "Enter at target 1 on the near side, pass through the wound, and exit at target 1 on the far side; tie the knot."
+          "id": "suture-1-enter",
+          "title": "Suture 1: enter",
+          "goal": "Place the needle point on the green entry dot 1 on the near side and push it into the skin."
         },
         {
-          "id": "suture-2",
-          "title": "Suture 2",
-          "goal": "Enter at target 2 on the near side, pass through the wound, and exit at target 2 on the far side; tie the knot."
+          "id": "suture-1-exit",
+          "title": "Suture 1: cross and exit",
+          "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 1 on the far side; tie the knot."
         },
         {
-          "id": "suture-3",
-          "title": "Suture 3",
-          "goal": "Enter at target 3 on the near side, pass through the wound, and exit at target 3 on the far side; tie the knot."
+          "id": "suture-2-enter",
+          "title": "Suture 2: enter",
+          "goal": "Place the needle point on the green entry dot 2 on the near side and push it into the skin."
         },
         {
-          "id": "suture-4",
-          "title": "Suture 4",
-          "goal": "Enter at target 4 on the near side, pass through the wound, and exit at target 4 on the far side; tie the knot."
+          "id": "suture-2-exit",
+          "title": "Suture 2: cross and exit",
+          "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 2 on the far side; tie the knot."
+        },
+        {
+          "id": "suture-3-enter",
+          "title": "Suture 3: enter",
+          "goal": "Place the needle point on the green entry dot 3 on the near side and push it into the skin."
+        },
+        {
+          "id": "suture-3-exit",
+          "title": "Suture 3: cross and exit",
+          "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 3 on the far side; tie the knot."
+        },
+        {
+          "id": "suture-4-enter",
+          "title": "Suture 4: enter",
+          "goal": "Place the needle point on the green entry dot 4 on the near side and push it into the skin."
+        },
+        {
+          "id": "suture-4-exit",
+          "title": "Suture 4: cross and exit",
+          "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 4 on the far side; tie the knot."
         },
         {
           "id": "check-closure",
@@ -414,7 +458,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       "metrics": [
         {
           "id": "step-duration",
-          "name": "Time per suture",
+          "name": "Time per step",
           "unit": "s"
         },
         {
@@ -447,7 +491,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       "desktop"
     ],
     "availability": "available",
-    "latestVersion": "0.1.0",
+    "latestVersion": "0.2.0",
     "validation": {
       "status": "draft",
       "notes": "Demo package. Not reviewed by clinicians."
@@ -476,30 +520,30 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       {
         "path": "export-info.json",
         "kind": "config",
-        "sizeBytes": 402
+        "sizeBytes": 385
       },
       {
         "path": "neuro.lumbar-puncture.glb",
         "kind": "model",
-        "sizeBytes": 205380
+        "sizeBytes": 9254836
       },
       {
         "path": "procedure.json",
         "kind": "config",
-        "sizeBytes": 8055
+        "sizeBytes": 8527
       },
       {
         "path": "provenance.json",
         "kind": "config",
-        "sizeBytes": 3923
+        "sizeBytes": 4112
       }
     ],
     "versions": [
       {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "releasedAt": "2026-12-09T00:00:00Z",
         "minRuntime": "0.1.0",
-        "sizeBytes": 217760,
+        "sizeBytes": 9267860,
         "validation": {
           "status": "draft",
           "notes": "Demo package. Not reviewed by clinicians."
@@ -508,7 +552,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
         "procedure": {
           "title": "Lumbar puncture at L3-L4 (midline approach)",
           "validationStatus": "draft",
-          "disclaimer": "Draft, not clinically reviewed. Illustrative block-model spine, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+          "disclaimer": "Draft, not clinically reviewed. Illustrative parametric spine, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
           "steps": [
             {
               "id": "position-landmarks",
@@ -588,7 +632,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
     "procedure": {
       "title": "Lumbar puncture at L3-L4 (midline approach)",
       "validationStatus": "draft",
-      "disclaimer": "Draft, not clinically reviewed. Illustrative block-model spine, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+      "disclaimer": "Draft, not clinically reviewed. Illustrative parametric spine, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
       "steps": [
         {
           "id": "position-landmarks",
@@ -675,7 +719,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       "desktop"
     ],
     "availability": "available",
-    "latestVersion": "0.1.0",
+    "latestVersion": "0.2.0",
     "validation": {
       "status": "draft",
       "notes": "Demo package. Not reviewed by clinicians."
@@ -707,30 +751,30 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       {
         "path": "export-info.json",
         "kind": "config",
-        "sizeBytes": 397
+        "sizeBytes": 380
       },
       {
         "path": "gi.lap-cholecystectomy.glb",
         "kind": "model",
-        "sizeBytes": 394308
+        "sizeBytes": 8010956
       },
       {
         "path": "procedure.json",
         "kind": "config",
-        "sizeBytes": 10488
+        "sizeBytes": 10500
       },
       {
         "path": "provenance.json",
         "kind": "config",
-        "sizeBytes": 4368
+        "sizeBytes": 4804
       }
     ],
     "versions": [
       {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "releasedAt": "2026-12-09T00:00:00Z",
         "minRuntime": "0.1.0",
-        "sizeBytes": 409561,
+        "sizeBytes": 8026640,
         "validation": {
           "status": "draft",
           "notes": "Demo package. Not reviewed by clinicians."
@@ -976,7 +1020,7 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       "desktop"
     ],
     "availability": "available",
-    "latestVersion": "0.1.0",
+    "latestVersion": "0.2.0",
     "validation": {
       "status": "draft",
       "notes": "Demo package. Not reviewed by clinicians."
@@ -1009,30 +1053,30 @@ export const DEMO_SIMULATIONS: SimulationDetail[] = [
       {
         "path": "endo.mandibular-molar-rct.glb",
         "kind": "model",
-        "sizeBytes": 529792
+        "sizeBytes": 4650848
       },
       {
         "path": "export-info.json",
         "kind": "config",
-        "sizeBytes": 400
+        "sizeBytes": 383
       },
       {
         "path": "procedure.json",
         "kind": "config",
-        "sizeBytes": 7814
+        "sizeBytes": 8016
       },
       {
         "path": "provenance.json",
         "kind": "config",
-        "sizeBytes": 4463
+        "sizeBytes": 4632
       }
     ],
     "versions": [
       {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "releasedAt": "2026-12-09T00:00:00Z",
         "minRuntime": "0.1.0",
-        "sizeBytes": 542469,
+        "sizeBytes": 4663879,
         "validation": {
           "status": "draft",
           "notes": "Demo package. Not reviewed by clinicians."

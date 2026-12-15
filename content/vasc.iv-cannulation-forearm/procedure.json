@@ -3,7 +3,7 @@
   "id": "vasc.iv-cannulation-forearm",
   "title": "Peripheral IV cannulation: cephalic vein, forearm",
   "validationStatus": "draft",
-  "disclaimer": "Draft, not clinically reviewed. Illustrative layered tissue pad, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+  "disclaimer": "Draft, not clinically reviewed. Illustrative layered forearm segment, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
   "anatomy": [
     {
       "id": "skin",
@@ -34,9 +34,33 @@
       "name": "Vein lumen",
       "node": "forearm_vein_lumen",
       "provenance": "Cephalic vein diameter ~0.37 cm, depth ~0.19 cm, preoperative ultrasound mapping n=114 (PMC7427647 table 5); age range not stated; wall thickness unverified"
+    },
+    {
+      "id": "tourniquet",
+      "name": "Tourniquet",
+      "node": "environment_tourniquet",
+      "provenance": "Visual only"
+    },
+    {
+      "id": "drape",
+      "name": "Drapes",
+      "node": "environment_drape",
+      "provenance": "Visual only"
     }
   ],
   "instruments": [
+    {
+      "id": "iv-needle-20g",
+      "name": "Introducer needle",
+      "node": "instrument_iv_needle_20g",
+      "dimensions": {
+        "bevelBeyondCatheter": {
+          "value": 1.5,
+          "unit": "mm",
+          "source": "unverified"
+        }
+      }
+    },
     {
       "id": "iv-catheter-20g",
       "name": "IV catheter 20G (pink)",
@@ -55,18 +79,6 @@
         "insertionAngle": {
           "value": 20.0,
           "unit": "deg",
-          "source": "unverified"
-        }
-      }
-    },
-    {
-      "id": "iv-needle-20g",
-      "name": "Introducer needle",
-      "node": "instrument_iv_needle_20g",
-      "dimensions": {
-        "bevelBeyondCatheter": {
-          "value": 1.5,
-          "unit": "mm",
           "source": "unverified"
         }
       }

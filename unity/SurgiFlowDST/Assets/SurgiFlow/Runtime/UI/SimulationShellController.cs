@@ -148,7 +148,7 @@ namespace SurgiFlow.Runtime.UI
                 l.style.borderTopLeftRadius = l.style.borderTopRightRadius = l.style.borderBottomLeftRadius = l.style.borderBottomRightRadius = 6;
                 if (small)
                 {
-                    l.style.fontSize = 11; l.style.unityFontStyleAndWeight = FontStyle.Normal;
+                    l.style.fontSize = 12; l.style.unityFontStyleAndWeight = FontStyle.Normal;
                     l.style.paddingTop = l.style.paddingBottom = 1; l.style.paddingLeft = l.style.paddingRight = 5;
                     // Leader line is a sibling: a child would turn the Label into a non-leaf and Yoga would stop measuring its text.
                     var leader = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -168,7 +168,7 @@ namespace SurgiFlow.Runtime.UI
                 return;
             }
             Vector2 p = RuntimePanelUtils.ScreenToPanel(host.panel, new Vector2(screen.Value.x, Screen.height - screen.Value.y)) - host.worldBound.position;
-            l.text = below ? "▲\n" + text : text + "\n▼";
+            l.text = small ? text : below ? "▲\n" + text : text + "\n▼";
             l.style.backgroundColor = background;
             l.style.display = DisplayStyle.Flex;
             l.style.left = p.x; l.style.top = p.y;
@@ -177,29 +177,41 @@ namespace SurgiFlow.Runtime.UI
         }
 
         readonly System.Collections.Generic.List<Label> _small = new System.Collections.Generic.List<Label>();
-        readonly System.Collections.Generic.List<Rect> _placed = new System.Collections.Generic.List<Rect>();
         readonly System.Collections.Generic.Dictionary<Label, VisualElement> _leaders = new System.Collections.Generic.Dictionary<Label, VisualElement>();
 
-        /// <summary>Lifts overlapping small labels upward so each stays readable; a thin leader line runs down to its part.
-        /// Uses last frame's label sizes. Call after all small SetPointer calls of the frame.</summary>
+        /// <summary>Moves the small part names into a column on each side of the model, so they never cover the working area;
+        /// a thin line runs from each name to its part. Uses last frame's label sizes. Call after all small SetPointer calls of the frame.</summary>
         public void DeclutterSmallPointers()
         {
+            var host = _root?.Q("viewport");
+            if (host == null) return;
             var visible = _small.FindAll(l => l.style.display == DisplayStyle.Flex && l.userData is Vector2);
-            visible.Sort((a, b) => ((Vector2)b.userData).y.CompareTo(((Vector2)a.userData).y)); // lowest on screen first
-            _placed.Clear();
-            foreach (var l in visible)
+            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
+            if (visible.Count == 0 || float.IsNaN(w) || w <= 0) return;
+            visible.Sort((a, b) => ((Vector2)a.userData).x.CompareTo(((Vector2)b.userData).x));
+            int half = visible.Count / 2;
+            PlaceColumn(visible.GetRange(0, half), w * 0.16f, true, h);
+            PlaceColumn(visible.GetRange(half, visible.Count - half), w * 0.84f, false, h);
+        }
+
+        void PlaceColumn(System.Collections.Generic.List<Label> labels, float edge, bool left, float height)
+        {
+            const float Row = 26f;
+            labels.Sort((a, b) => ((Vector2)a.userData).y.CompareTo(((Vector2)b.userData).y)); // same order as the parts: lines do not cross
+            float middle = 0;
+            foreach (var l in labels) middle += ((Vector2)l.userData).y / labels.Count;
+            float y = Mathf.Clamp(middle - labels.Count * Row / 2, 0, Mathf.Max(0, height - labels.Count * Row)) + Row / 2;
+            foreach (var l in labels)
             {
-                var anchor = (Vector2)l.userData;
-                float w = float.IsNaN(l.resolvedStyle.width) ? 0 : l.resolvedStyle.width;
-                float h = float.IsNaN(l.resolvedStyle.height) ? 0 : l.resolvedStyle.height;
-                float lift = 0;
-                var r = new Rect(anchor.x - w / 2, anchor.y - h, w, h);
-                for (int i = 0; i < 40 && _placed.Exists(q => q.Overlaps(r)); i++) { lift += h + 2; r.y = anchor.y - h - lift; }
-                _placed.Add(r);
-                l.style.top = anchor.y - lift;
-                var ld = _leaders[l];
-                ld.style.display = lift > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-                ld.style.left = anchor.x; ld.style.top = anchor.y - lift; ld.style.height = lift;
+                l.style.left = edge; l.style.top = y;
+                l.style.translate = new Translate(Length.Percent(left ? -100 : 0), Length.Percent(-50)); // inner edges line up
+                Vector2 d = (Vector2)l.userData - new Vector2(edge, y);
+                var line = _leaders[l];
+                line.style.display = DisplayStyle.Flex;
+                line.style.left = edge; line.style.top = y; line.style.width = d.magnitude; line.style.height = 1;
+                line.style.transformOrigin = new TransformOrigin(0, 0);
+                line.style.rotate = new Rotate(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+                y += Row;
             }
         }
 

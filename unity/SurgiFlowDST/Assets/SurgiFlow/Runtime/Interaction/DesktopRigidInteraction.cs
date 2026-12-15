@@ -4,7 +4,7 @@
 // automatically and its target node gets a pulsing green beacon. No procedure or clinical logic: it only moves the
 // kinematic tip bodies; InteractionZones turn contact into procedure events.
 //   click a tool / 1-9 / Tab  pick it (glows yellow)     drag it  tip slides over the surface under the cursor
-//   W / S  push in / pull out along the shaft     Shift  fine (plane) movement
+//   W / S  push in / pull out along the shaft, or along the curve for a tool with a <node>_pivot child     Shift  fine (plane) movement
 //   drag empty space or right-drag  orbit     middle-drag  pan     wheel  zoom     F  reframe
 using System.Collections.Generic;
 using SurgiFlow.Runtime.Procedure;
@@ -12,6 +12,8 @@ using SurgiFlow.Runtime.Subsystems;
 using SurgiFlow.Runtime.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace SurgiFlow.Runtime.Interaction
 {
@@ -27,11 +29,16 @@ namespace SurgiFlow.Runtime.Interaction
         [SerializeField] SimulationShellController shell;
         [SerializeField] SimulationComposition composition;
 
-        sealed class Tool { public string Id; public Rigidbody Body; public Vector3 Shaft; public Renderer[] Renderers; }
+        sealed class Tool
+        {
+            public string Id; public Rigidbody Body; public Vector3 Shaft; public Renderer[] Renderers;
+            // Curved needles: arc centre and roll axis in the body's local space, and the unrolled pose.
+            public Transform Pivot; public Vector3 RollAxis; public Quaternion Rest;
+        }
         readonly List<Tool> _tools = new List<Tool>();
         int _selected = -1, _lastStep = -1;
         Vector3 _pivot;
-        float _distance = 1f, _yaw = 30f, _pitch = 25f, _size = 0.1f;
+        float _distance = 1f, _yaw = 205f, _pitch = 38f, _size = 0.1f;
         bool _framed, _surfacesReady, _dragTool, _dragView;
         Transform _beacon, _beam;
         MaterialPropertyBlock _mpb;
@@ -50,11 +57,18 @@ namespace SurgiFlow.Runtime.Interaction
             // Insertion axis: from the mesh's centre toward the node origin, which the export puts at the tip.
             var mf = body.GetComponent<MeshFilter>();
             Vector3 c = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.center : Vector3.up;
-            _tools.Add(new Tool
+            // Optional helper nodes from Blender: the exact shaft direction, and the arc centre of a curved needle.
+            var axis = body.transform.Find(body.name + "_axis");
+            var pivot = body.transform.Find(body.name + "_pivot");
+            if (axis != null) c = axis.localPosition;
+            var tool = new Tool
             {
                 Id = instrumentId, Body = body, Shaft = c.sqrMagnitude > 1e-12f ? -c.normalized : Vector3.down,
-                Renderers = body.GetComponentsInChildren<Renderer>(true),
-            });
+                Renderers = body.GetComponentsInChildren<Renderer>(true), Pivot = pivot, Rest = body.transform.localRotation,
+            };
+            // Positive roll about this axis moves the tip (the origin) away from the rest of the needle.
+            if (pivot != null) tool.RollAxis = Vector3.Cross(pivot.localPosition, c).normalized;
+            _tools.Add(tool);
             if (_selected < 0) Select(0);
         }
 
@@ -79,6 +93,13 @@ namespace SurgiFlow.Runtime.Interaction
             UpdateHint();
         }
 
+        /// <summary>Where a part's name or target arrow points: its <c>&lt;node&gt;_label</c> child from Blender, else <paramref name="fallback"/>.</summary>
+        static Vector3 LabelPoint(GameObject part, Vector3 fallback)
+        {
+            var t = part.transform.Find(part.name + "_label");
+            return t != null ? t.position : fallback;
+        }
+
         static readonly Color PartTag = new Color(0.93f, 0.94f, 0.96f, 0.92f);
         readonly Dictionary<GameObject, Renderer[]> _partRenderers = new Dictionary<GameObject, Renderer[]>();
 
@@ -96,7 +117,7 @@ namespace SurgiFlow.Runtime.Interaction
                     if (!_partRenderers.TryGetValue(go, out var rs)) _partRenderers[go] = rs = go.GetComponentsInChildren<Renderer>(true);
                     bool any = false; Bounds b = default;
                     foreach (var r in rs) { if (!r.enabled || !r.gameObject.activeInHierarchy) continue; if (any) b.Encapsulate(r.bounds); else { b = r.bounds; any = true; } }
-                    if (any) at = cam.WorldToScreenPoint(b.center);
+                    if (any) at = cam.WorldToScreenPoint(LabelPoint(go, b.center));
                 }
                 shell.SetPointer("part:" + part.Key, at, part.Key, PartTag, false, true);
             }
@@ -114,7 +135,9 @@ namespace SurgiFlow.Runtime.Interaction
 
         void Tint(Tool t, Color? color)
         {
-            foreach (var r in t.Renderers)
+            // Only the picked part glows: what it carries (needle holder, thread, catheter) keeps its own material.
+            var own = t.Body.GetComponent<Renderer>();
+            foreach (var r in own != null ? new[] { own } : t.Renderers)
             {
                 if (color == null) { r.SetPropertyBlock(null); continue; }
                 r.GetPropertyBlock(_mpb);
@@ -162,7 +185,10 @@ namespace SurgiFlow.Runtime.Interaction
                 if (_dragTool && delta.sqrMagnitude > 0f)
                 {
                     if (!fine && Physics.Raycast(cam.ScreenPointToRay(pos), out var surf, _size * 50f, 1 << PickLayer, QueryTriggerInteraction.Ignore))
+                    {
                         t.position = surf.point + surf.normal * (_size * 0.004f); // rest the tip just above the surface; W pushes it in
+                        if (tool.Pivot != null) t.localRotation = tool.Rest; // re-grip the needle for the next bite
+                    }
                     else
                     {
                         // Pixels to metres at the tool's depth, so the tip follows the cursor; Shift = 1/5 speed.
@@ -171,8 +197,14 @@ namespace SurgiFlow.Runtime.Interaction
                         t.position += (cam.transform.right * delta.x + cam.transform.up * delta.y) * perPixel * (fine ? 0.2f : 1f);
                     }
                 }
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); // a stalled frame must not jump the tip over a thin target
                 float adv = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
-                if (adv != 0f) t.position += t.TransformDirection(tool.Shaft).normalized * adv * _size * (fine ? 0.008f : 0.04f) * Time.unscaledDeltaTime;
+                if (adv != 0f && tool.Pivot != null)
+                {
+                    float degPerS = _size * (fine ? 0.008f : 0.04f) / tool.Pivot.localPosition.magnitude * Mathf.Rad2Deg; // same tip speed as a straight tool
+                    t.RotateAround(tool.Pivot.position, t.TransformDirection(tool.RollAxis), adv * degPerS * dt);
+                }
+                else if (adv != 0f) t.position += t.TransformDirection(tool.Shaft).normalized * adv * _size * (fine ? 0.008f : 0.04f) * dt;
             }
             UpdateCamera();
         }
@@ -184,7 +216,8 @@ namespace SurgiFlow.Runtime.Interaction
             cam.transform.position = _pivot - cam.transform.forward * _distance;
         }
 
-        /// <summary>Nearest tool whose (slightly enlarged) renderer bounds the ray passes through, so thin needles are clickable.</summary>
+        /// <summary>The picked tool if the ray passes through it, so a carried part does not steal the click; otherwise the nearest
+        /// tool whose (slightly enlarged) renderer bounds the ray passes through, so thin needles are clickable.</summary>
         int PickTool(Ray ray)
         {
             int best = -1; float bestD = float.MaxValue, pad = _size * 0.01f;
@@ -192,7 +225,9 @@ namespace SurgiFlow.Runtime.Interaction
                 foreach (var r in _tools[i].Renderers)
                 {
                     var b = r.bounds; b.Expand(pad);
-                    if (b.IntersectRay(ray, out float d) && d < bestD) { bestD = d; best = i; }
+                    if (!b.IntersectRay(ray, out float d)) continue;
+                    if (i == _selected) return i;
+                    if (d < bestD) { bestD = d; best = i; }
                 }
             return best;
         }
@@ -244,14 +279,15 @@ namespace SurgiFlow.Runtime.Interaction
             var rs = target.GetComponentsInChildren<Renderer>(true);
             Bounds b = rs.Length > 0 ? rs[0].bounds : new Bounds(target.transform.position, Vector3.zero);
             foreach (var r in rs) b.Encapsulate(r.bounds);
+            Vector3 at = LabelPoint(target, b.center);
             float s = Mathf.Clamp(b.size.magnitude * 0.25f, _size * 0.012f, _size * 0.035f) * (1f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f));
             _beacon.gameObject.SetActive(true); _beam.gameObject.SetActive(true);
-            _beacon.position = b.center; _beacon.localScale = Vector3.one * s;
+            _beacon.position = at; _beacon.localScale = Vector3.one * s;
             // A thin vertical beam so the target is findable even when it sits inside other anatomy.
             float len = _size * 0.25f;
-            _beam.position = b.center + Vector3.up * len * 0.5f;
+            _beam.position = at + Vector3.up * len * 0.5f;
             _beam.localScale = new Vector3(s * 0.15f, len * 0.5f, s * 0.15f);
-            if (shell != null) shell.SetPointer("target", cam.WorldToScreenPoint(b.center), "TARGET: put the tip here", Target, false);
+            if (shell != null) shell.SetPointer("target", cam.WorldToScreenPoint(at), "TARGET: put the tip here", Target, false);
         }
 
         void CreateBeacon()
@@ -272,17 +308,42 @@ namespace SurgiFlow.Runtime.Interaction
             return go.transform;
         }
 
+        UniversalRenderPipelineAsset _urp;
+        float _urpShadowDistance;
+
+        /// <summary>Packages range from a tooth to an abdomen, so the one shadow map is fitted to the loaded model.</summary>
+        void FitShadows(float distance)
+        {
+            if (_urp == null)
+            {
+                _urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                if (_urp == null) return;
+                _urpShadowDistance = _urp.shadowDistance;
+            }
+            _urp.shadowDistance = distance;
+        }
+
+        void OnDestroy()
+        {
+            if (_urp != null) _urp.shadowDistance = _urpShadowDistance; // the asset is shared; in the Editor the change would stick
+        }
+
         void TryFrame()
         {
             if (contentRoot == null || cam == null) return;
             var rs = contentRoot.GetComponentsInChildren<Renderer>();
             if (rs.Length == 0) return;
+            // Frame the anatomy and tools, not the drapes and table around them or long handles carried by a tool.
+            var main = System.Array.FindAll(rs, r => !r.name.StartsWith("environment_")
+                && !_tools.Exists(t => r.transform != t.Body.transform && r.transform.IsChildOf(t.Body.transform)));
+            if (main.Length > 0) rs = main;
             var b = rs[0].bounds;
             foreach (var r in rs) b.Encapsulate(r.bounds);
             _pivot = b.center;
             _size = Mathf.Max(b.size.magnitude, 0.01f);
             _distance = _size * 0.7f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             cam.nearClipPlane = _size * 0.002f; cam.farClipPlane = _size * 50f;
+            FitShadows(_size * 6f);
             _framed = true;
             if (_selected >= 0) Select(_selected); // the shell resets the instrument label when the procedure starts
         }

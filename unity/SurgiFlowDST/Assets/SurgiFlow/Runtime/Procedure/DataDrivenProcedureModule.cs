@@ -99,10 +99,14 @@ namespace SurgiFlow.Runtime.Procedure
                 if (body == null) body = tip.AddComponent<Rigidbody>(); // no ?? on UnityEngine.Object (fake null)
                 body.isKinematic = true; // driven by input/haptics code, never by PhysX
                 body.useGravity = false;
-                var col = tip.AddComponent<SphereCollider>();
-                col.isTrigger = true;
-                col.radius = TipRadius;
-                InteractionZone.RegisterTip(col, ins.Id);
+                // A part carried by another instrument (catheter on its needle) reports no contact: one puncture counts once.
+                if (!_def.Instruments.Exists(o => o != ins && IsUnder(tip.transform, o.TipNode ?? o.Node)))
+                {
+                    var col = tip.AddComponent<SphereCollider>();
+                    col.isTrigger = true;
+                    col.radius = TipRadius;
+                    InteractionZone.RegisterTip(col, ins.Id);
+                }
                 composition.Rigid.RegisterInstrument(ins.Id, body);
             }
 
@@ -150,6 +154,19 @@ namespace SurgiFlow.Runtime.Procedure
             return l;
         }
 
+        /// <summary>True when the step's first instrument has a <c>&lt;node&gt;_pivot</c> child (arc centre): W rolls it instead of pushing it.</summary>
+        bool UsesCurvedNeedle(StepDef step)
+        {
+            var ins = step.Instruments.Length == 0 ? null : _def.Instruments.Find(i => i.Id == step.Instruments[0]);
+            return ins != null && _modelRoot != null && FindNode(_modelRoot, (ins.TipNode ?? ins.Node) + "_pivot") != null;
+        }
+
+        static bool IsUnder(Transform t, string ancestor)
+        {
+            for (t = t.parent; t != null; t = t.parent) if (t.name == ancestor) return true;
+            return false;
+        }
+
         string InstrumentName(string id) => _def.Instruments.Find(i => i.Id == id)?.Name ?? id;
 
         /// <summary>Readable name of a zone node: the anatomy entry on that node if any, else the node name without prefix.</summary>
@@ -191,6 +208,8 @@ namespace SurgiFlow.Runtime.Procedure
                     b.AddToClassList("sf-btn");
                     c.Add(b);
                 }
+                else if (zone != null && zone.EnterEvent == step.CompleteEvent && UsesCurvedNeedle(step))
+                    c.Add(Text($"1. The {InstrumentName(step.Instruments[0])} is picked for you: the needle glows yellow, and a yellow ▲ arrow marks its tip.\n2. If the tip is not in the skin yet, drag it onto the entry dot of this bite.\n3. Hold W: the needle rolls along its curve toward the blue ▼ TARGET arrow ({NodeName(zone.Node)}) until the step turns ✓. S rolls it back."));
                 else if (zone != null && zone.EnterEvent == step.CompleteEvent)
                     c.Add(Text($"1. The {tools} is picked for you: it glows yellow, and a yellow ▲ arrow marks its tip.\n2. Drag the tool so its tip sits on the blue ▼ TARGET arrow ({NodeName(zone.Node)}).\n3. Hold W to push the tip in until the step turns ✓."));
                 else if (zone != null)
