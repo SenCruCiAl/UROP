@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "skin.laceration-suturing",
+  "version": "0.2.0",
+  "title": "Laceration suturing (skin, draft)",
+  "anatomicalRegion": "Skin, soft tissue (illustrative)",
+  "procedureCategory": "Wound closure",
+  "minRuntime": "0.1.0",
+  "entry": {
+    "kind": "gltf",
+    "path": "skin.laceration-suturing.glb"
+  },
+  "files": [
+    {
+      "path": "export-info.json",
+      "sha256": "d23dd6cbc88f063c7223e2f31bdc5cd230998c8bb3f8c18a9cd95c7b3cd2672f",
+      "size": 381,
+      "kind": "config"
+    },
+    {
+      "path": "procedure.json",
+      "sha256": "a4f9b58dbf6b6d32af3622da12c3c9f0c5d7a4b17e656ea299dd8485cc4b648d",
+      "size": 10196,
+      "kind": "config"
+    },
+    {
+      "path": "provenance.json",
+      "sha256": "a63311d8f2aa62d33871f008ca10d2c9d396fae50e440c0cedfb049f129a8f2c",
+      "size": 2972,
+      "kind": "config"
+    },
+    {
+      "path": "skin.laceration-suturing.glb",
+      "sha256": "35bddb1a3e8865c252ff3fc4c032291e493a7b8167cb1584cd0adec5e773eef9",
+      "size": 6716764,
+      "kind": "model"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "notes": "Draft, not clinically reviewed. Illustrative geometry, not imaging-derived; unverified values in Project Info/review-queue.md"
+  },
+  "source": {
+    "tool": "blender",
+    "toolVersion": "5.2.3 LTS",
+    "sourceFile": "sim_suturing.blend"
+  }
+}

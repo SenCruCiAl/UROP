@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "neuro.lumbar-puncture",
+  "version": "0.2.0",
+  "title": "Lumbar puncture L3-L4 (draft)",
+  "anatomicalRegion": "Lumbar spine (illustrative)",
+  "procedureCategory": "Neuraxial procedures",
+  "minRuntime": "0.1.0",
+  "entry": {
+    "kind": "gltf",
+    "path": "neuro.lumbar-puncture.glb"
+  },
+  "files": [
+    {
+      "path": "export-info.json",
+      "sha256": "efab29399098183f11cfc69891ab80a921994998d5048dc197169f8fcc0bdb1e",
+      "size": 385,
+      "kind": "config"
+    },
+    {
+      "path": "neuro.lumbar-puncture.glb",
+      "sha256": "4fa33b5722847e2f3c0a8e8a92f278b5a2e767bb14e8cb665e3c3e7f7839a806",
+      "size": 9254808,
+      "kind": "model"
+    },
+    {
+      "path": "procedure.json",
+      "sha256": "26b6be3d6c35b0f0166d0eaf2af8123dc94ab05d45d8054eaba83f287e4d6b21",
+      "size": 8553,
+      "kind": "config"
+    },
+    {
+      "path": "provenance.json",
+      "sha256": "c02c9da2ba5c05330653864e1c219801b2fe14734ced191f4625805eec14f034",
+      "size": 4120,
+      "kind": "config"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "notes": "Draft, not clinically reviewed. Illustrative geometry, not imaging-derived; unverified values in Project Info/review-queue.md"
+  },
+  "source": {
+    "tool": "blender",
+    "toolVersion": "5.2.3 LTS",
+    "sourceFile": "sim_lumbar_puncture.blend"
+  }
+}

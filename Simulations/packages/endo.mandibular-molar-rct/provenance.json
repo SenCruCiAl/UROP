@@ -1,0 +1,115 @@
+{
+  "package": "endo.mandibular-molar-rct",
+  "status": "draft, not clinically reviewed",
+  "geometry": "ILLUSTRATIVE parametric mandibular first molar (5-cusp superellipse crown with grooves, two swept elliptical roots, 3 canals, baked procedural textures), not CT-derived. Gum ridge and neighbouring teeth are visual only. Enamel is a material on the crown surface, not a separate layer. Not for clinical use.",
+  "generator": "Simulations/pipeline/blender/assets/build_sim_molar_rct.py",
+  "units": "metres in the glb (+Y up, glTF); values below in mm",
+  "tooth": {
+    "type": "Mandibular first molar (FDI 46 used as a label)",
+    "crownHeight": {
+      "value": 6.75,
+      "unit": "mm",
+      "source": "John et al. 2025, J Dent Sci 21(1):265-273, doi:10.1016/j.jds.2025.08.026 (CBCT, Malay M1): crown height 6.75 (0.86) mm, mesial root length 12.69 (1.77) mm, anatomical (CEJ) landmarks"
+    },
+    "mesialRootLength": {
+      "value": 12.69,
+      "unit": "mm",
+      "source": "John et al. 2025, J Dent Sci 21(1):265-273, doi:10.1016/j.jds.2025.08.026 (CBCT, Malay M1): crown height 6.75 (0.86) mm, mesial root length 12.69 (1.77) mm, anatomical (CEJ) landmarks"
+    },
+    "distalRootLength": {
+      "value": 12.69,
+      "unit": "mm",
+      "source": "unverified: set equal to the mesial root (no distal value in the source)"
+    },
+    "crownMesioDistal": {
+      "value": 11.13,
+      "unit": "mm",
+      "source": "Max mesiodistal crown diameter 11.13 +/- 0.40 mm, Taiwanese casts, molars without distolingual root (PMC6395370, search summary)"
+    },
+    "crownBuccoLingual": {
+      "value": 10.13,
+      "unit": "mm",
+      "source": "Mesiodistal crown measure exceeds buccolingual by ~1 mm (IntechOpen chapter 86255, dental anatomy); BL derived as MD - 1.0"
+    },
+    "rootTrunk": {
+      "value": 2.75,
+      "unit": "mm",
+      "source": "Derived: mesial root length 12.69 (John 2025) minus interradicular-bone-to-apex 9.94 mm (Theye et al., micro-CT review PMC10228077); different landmarks, unverified"
+    },
+    "mesialCanalCurvature": {
+      "value": 25.3,
+      "unit": "deg",
+      "source": "Mesial canals mean Schneider angle 25.3 deg, micro-CT of mandibular first/second molars (Tang et al., BMC Oral Health 2025;25:297)"
+    },
+    "distalCanalCurvature": {
+      "value": 13.8,
+      "unit": "deg",
+      "source": "Distobuccal/distolingual canals ~13.8 deg in three-rooted mandibular first molars (J Endod, Part II curvature study); applied to the single distal canal: unverified"
+    },
+    "apicalDiameter_mb": {
+      "value": 0.4,
+      "unit": "mm",
+      "source": "Median canal diameter 1 mm from the apex: MB 0.40, ML 0.38, D 0.46 mm (Wu et al., cited in Int J Oral Sci 2017, ijos201729; secondary)"
+    },
+    "apicalDiameter_ml": {
+      "value": 0.38,
+      "unit": "mm",
+      "source": "Median canal diameter 1 mm from the apex: MB 0.40, ML 0.38, D 0.46 mm (Wu et al., cited in Int J Oral Sci 2017, ijos201729; secondary)"
+    },
+    "apicalDiameter_d": {
+      "value": 0.46,
+      "unit": "mm",
+      "source": "Median canal diameter 1 mm from the apex: MB 0.40, ML 0.38, D 0.46 mm (Wu et al., cited in Int J Oral Sci 2017, ijos201729; secondary)"
+    },
+    "mesialRootFurcalWall": {
+      "value": 1.18,
+      "unit": "mm",
+      "source": "Mesial-root distal wall ~1.18 mm, 0-4 mm below the furcation, before preparation (Shi et al. 2023, CBCT, doaj 0c5b5dcf43114a78ae9249a903933ec2)"
+    },
+    "cuspHeight": {
+      "value": 2.2,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "cejOutlineFraction": {
+      "value": 0.78,
+      "unit": "ratio",
+      "source": "unverified"
+    },
+    "canalOrificeRadius": {
+      "value": 0.45,
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "chamberFloor": {
+      "value": -1.0,
+      "unit": "mm above CEJ",
+      "source": "unverified"
+    },
+    "chamberRoof": {
+      "value": 3.2,
+      "unit": "mm above CEJ",
+      "source": "unverified"
+    },
+    "canalShortOfRootTip": {
+      "value": 0.5,
+      "unit": "mm",
+      "source": "Simulations/unity/SurgiFlowDST/Assets/SurgiFlow/Endo/Scripts/ToothData.cs PatientTooth (game value, CLINICIAN-REVIEW, review-queue #2/#3)"
+    }
+  },
+  "triangles": {
+    "environment_adjacent_teeth": 18000,
+    "holder_training_block": 34582,
+    "instrument_access_bur": 3120,
+    "instrument_gutta_percha_30": 2784,
+    "instrument_handpiece": 1712,
+    "instrument_kfile_15": 6800,
+    "tooth_46_body": 31440,
+    "tooth_46_canal_d": 1440,
+    "tooth_46_canal_mb": 1440,
+    "tooth_46_canal_ml": 1440,
+    "tooth_46_pulp_chamber": 1840,
+    "total": 104598
+  },
+  "blender": "5.2.3 LTS"
+}
