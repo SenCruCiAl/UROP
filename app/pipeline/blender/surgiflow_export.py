@@ -259,7 +259,7 @@ class SURGIFLOW_OT_export(bpy.types.Operator):
                     "settings": {"format": "GLB", "yUp": True, "applyModifiers": True, "units": "metres"},
                     "validation": {"errors": 0, "warnings": len(issues)},
                 }
-                with open(os.path.join(out_dir, "export-info.json"), "w", encoding="utf-8") as f:
+                with open(os.path.join(out_dir, "export-info.json"), "w", encoding="utf-8", newline="\n") as f:
                     json.dump(info, f, indent=2)
                 exported.append(col.name)
         finally:

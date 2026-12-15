@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "vasc.iv-cannulation-forearm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Peripheral IV cannulation (forearm, draft)",
   "anatomicalRegion": "Upper limb, forearm (illustrative)",
   "procedureCategory": "Vascular access",
@@ -13,26 +13,26 @@
   "files": [
     {
       "path": "export-info.json",
-      "sha256": "0a105a55bba4ea18558fa17b3fa6336d95cc58488cfef87ce4df030c221feba5",
-      "size": 407,
+      "sha256": "32170ac050157b63bf15e57198685f78351fb7c250c81722ce38c145216a1d4f",
+      "size": 390,
       "kind": "config"
     },
     {
       "path": "procedure.json",
-      "sha256": "1d6ae7abb60dc12ab84aa3125ff5b94050d34dd08dee03f54c844d728581b044",
-      "size": 5609,
+      "sha256": "960f30ab5bc017767d8d22de42c3c66e125218cfb0455a1b5f67c3d7da317d99",
+      "size": 5882,
       "kind": "config"
     },
     {
       "path": "provenance.json",
-      "sha256": "3b021929afa8b693f68c0747086b4500700ca7fe0bf338e5a379423ff97738b7",
-      "size": 2254,
+      "sha256": "9a10312efaee44d7968a107abe4a7695f83131fcce00c4b2a581bc71adfea161",
+      "size": 2616,
       "kind": "config"
     },
     {
       "path": "vasc.iv-cannulation-forearm.glb",
-      "sha256": "323df8efd476c4a84ba756a89d72012732f2cb3894dacd429f7ff21ff53572d2",
-      "size": 68068,
+      "sha256": "6b75682ecd40225c9c41ddf6b1491313dd0901aa6abbe277426187010dff3450",
+      "size": 8652232,
       "kind": "model"
     }
   ],

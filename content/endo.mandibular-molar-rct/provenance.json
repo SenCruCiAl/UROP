@@ -1,7 +1,7 @@
 {
   "package": "endo.mandibular-molar-rct",
   "status": "draft, not clinically reviewed",
-  "geometry": "ILLUSTRATIVE parametric mandibular first molar (5-cusp superellipse crown, two swept elliptical roots, 3 canals), not CT-derived. Enamel is a material on the crown surface, not a separate layer. Not for clinical use.",
+  "geometry": "ILLUSTRATIVE parametric mandibular first molar (5-cusp superellipse crown with grooves, two swept elliptical roots, 3 canals, baked procedural textures), not CT-derived. Gum ridge and neighbouring teeth are visual only. Enamel is a material on the crown surface, not a separate layer. Not for clinical use.",
   "generator": "app/pipeline/blender/assets/build_sim_molar_rct.py",
   "units": "metres in the glb (+Y up, glTF); values below in mm",
   "tooth": {
@@ -98,16 +98,18 @@
     }
   },
   "triangles": {
-    "holder_training_block": 188,
-    "instrument_access_bur": 336,
-    "instrument_gutta_percha_30": 1856,
-    "instrument_kfile_15": 1376,
-    "tooth_46_body": 10994,
+    "environment_adjacent_teeth": 18000,
+    "holder_training_block": 34582,
+    "instrument_access_bur": 3120,
+    "instrument_gutta_percha_30": 2784,
+    "instrument_handpiece": 1712,
+    "instrument_kfile_15": 6800,
+    "tooth_46_body": 31440,
     "tooth_46_canal_d": 1440,
     "tooth_46_canal_mb": 1440,
     "tooth_46_canal_ml": 1440,
     "tooth_46_pulp_chamber": 1840,
-    "total": 20910
+    "total": 104598
   },
   "blender": "5.2.3 LTS"
 }

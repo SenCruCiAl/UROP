@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "gi.lap-cholecystectomy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Laparoscopic cholecystectomy (draft)",
   "anatomicalRegion": "Abdomen, hepatobiliary (illustrative)",
   "procedureCategory": "General surgery, laparoscopic",
@@ -13,26 +13,26 @@
   "files": [
     {
       "path": "export-info.json",
-      "sha256": "ba0517295603c9eb1d12dd19602b9f25dba0cff708800efbe4a74c7cadb27f32",
-      "size": 397,
+      "sha256": "59c6e36e076ec1c0d0b9aa3ed616d2600711c92fc262b4cc7e4c85e9f5355341",
+      "size": 380,
       "kind": "config"
     },
     {
       "path": "gi.lap-cholecystectomy.glb",
-      "sha256": "539d442281b7df88cde3622465d8d7d969aa628efa3798e291f7b77658886ddd",
-      "size": 394308,
+      "sha256": "e7caca12a59e33b8da54fdcdfe59cca6c5f2631fdb6ffc71e2a201941b89b900",
+      "size": 8010956,
       "kind": "model"
     },
     {
       "path": "procedure.json",
-      "sha256": "b27278abf1f7cfa67a59b148eb0323be4b73c279cba41fac51a9d4307ff131c9",
-      "size": 10488,
+      "sha256": "850869bbddcf31387ce09a0e4abc07f633dbe49fcaa4262ed984b9363278ce6a",
+      "size": 10500,
       "kind": "config"
     },
     {
       "path": "provenance.json",
-      "sha256": "55096f970f5bd3d2256e7ffd60863df134b55163c411510d3e15689a46e83b47",
-      "size": 4368,
+      "sha256": "658842420512640e53845c300436e9e528281b9863bb079e8cdc7c5440b9cf8f",
+      "size": 4804,
       "kind": "config"
     }
   ],

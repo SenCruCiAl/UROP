@@ -1,7 +1,7 @@
 {
   "package": "skin.laceration-suturing",
   "status": "draft, not clinically reviewed",
-  "geometry": "ILLUSTRATIVE flat skin layers with a lens-shaped laceration (boolean), not imaging-derived. Not for clinical use.",
+  "geometry": "ILLUSTRATIVE curved skin layers with a lens-shaped laceration, procedural baked textures and a cloth-simulated drape; not imaging-derived. Not for clinical use.",
   "generator": "app/pipeline/blender/assets/build_sim_suturing.py",
   "units": "metres in the glb (+Y up, glTF); values below in mm",
   "dimensions": {
@@ -50,7 +50,7 @@
       "unit": "mm",
       "source": "Bite 3-5 mm from the edge, spacing 6-8 mm (Queensland Ambulance CPP, simple interrupted suturing); bite ~3-4 mm, knots 5-10 mm apart (MSD Manual, simple interrupted sutures)"
     },
-    "needleChord": {
+    "needleArcLength": {
       "value": 19.0,
       "unit": "mm",
       "source": "unverified"
@@ -64,26 +64,33 @@
       "value": 0.18,
       "unit": "mm",
       "source": "unverified"
+    },
+    "limbRadius": {
+      "value": 60.0,
+      "unit": "mm",
+      "source": "unverified"
     }
   },
   "triangles": {
-    "guide_bite_1_entry": 64,
-    "guide_bite_1_exit": 64,
-    "guide_bite_2_entry": 64,
-    "guide_bite_2_exit": 64,
-    "guide_bite_3_entry": 64,
-    "guide_bite_3_exit": 64,
-    "guide_bite_4_entry": 64,
-    "guide_bite_4_exit": 64,
-    "instrument_needle_holder": 1128,
-    "instrument_suture_needle_3_8": 620,
-    "instrument_suture_thread": 496,
-    "skin_deep_fascia_layer": 12,
-    "skin_dermis": 664,
-    "skin_epidermis": 314,
-    "skin_subcutaneous": 1682,
-    "skin_wound_gap": 2172,
-    "total": 7600
+    "environment_drape": 23328,
+    "environment_table": 188,
+    "guide_bite_1_entry": 96,
+    "guide_bite_1_exit": 96,
+    "guide_bite_2_entry": 96,
+    "guide_bite_2_exit": 96,
+    "guide_bite_3_entry": 96,
+    "guide_bite_3_exit": 96,
+    "guide_bite_4_entry": 96,
+    "guide_bite_4_exit": 96,
+    "instrument_needle_holder": 4932,
+    "instrument_suture_needle_3_8": 1372,
+    "instrument_suture_thread": 976,
+    "skin_deep_fascia_layer": 2264,
+    "skin_dermis": 16484,
+    "skin_epidermis": 22736,
+    "skin_subcutaneous": 16746,
+    "skin_wound_gap": 2566,
+    "total": 92360
   },
   "blender": "5.2.3 LTS"
 }

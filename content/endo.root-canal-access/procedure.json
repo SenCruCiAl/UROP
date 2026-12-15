@@ -5,11 +5,12 @@
   "validationStatus": "draft",
   "disclaimer": "Draft, not clinically reviewed. Illustrative geometry, not CT-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
   "anatomy": [
-    { "id": "enamel", "name": "Enamel (crown)", "node": "tooth_11_enamel", "provenance": "Illustrative solid of revolution from dataset means (provenance.json); not CT-derived" },
-    { "id": "dentin", "name": "Dentin and root", "node": "tooth_11_dentin", "provenance": "Illustrative solid of revolution from dataset means (provenance.json); not CT-derived" },
+    { "id": "enamel", "name": "Enamel (crown)", "node": "tooth_11_enamel", "provenance": "Illustrative lofted tooth from dataset means, labio-lingual shape visual only (provenance.json); not CT-derived" },
+    { "id": "dentin", "name": "Dentin and root", "node": "tooth_11_dentin", "provenance": "Illustrative lofted tooth from dataset means, labio-lingual shape visual only (provenance.json); not CT-derived" },
     { "id": "pulp-chamber", "name": "Pulp chamber", "node": "tooth_11_pulp_chamber", "provenance": "Illustrative, prototype game values (ToothData.cs); not CT-derived" },
     { "id": "canal", "name": "Root canal", "node": "tooth_11_canal", "provenance": "Illustrative, length/curvature/apical diameter from dataset means; not CT-derived" },
-    { "id": "holder", "name": "Training block (non-anatomical)", "node": "holder_training_block", "provenance": "Non-anatomical holder, visual dimensions" }
+    { "id": "holder", "name": "Gum and jaw (visual only)", "node": "holder_training_block", "provenance": "Visual only, not anatomical" },
+    { "id": "adjacent-teeth", "name": "Neighbouring teeth (visual only)", "node": "environment_adjacent_teeth", "provenance": "Visual only: scaled copies of the illustrative tooth" }
   ],
   "instruments": [
     {

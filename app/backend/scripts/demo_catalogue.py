@@ -16,7 +16,7 @@ DEMOS = [
     dict(
         id="vasc.iv-cannulation-forearm",
         title="Demo: peripheral IV cannulation (forearm)",
-        description="Insert a 20G cannula into the cephalic vein of a layered forearm tissue pad. "
+        description="Insert a 20G cannula into the cephalic vein of a layered, draped forearm. "
                     "Demo 1 of 5: one needle, one target. Draft content: not clinically reviewed.",
         anatomical_region="Upper limb / forearm",
         procedure_category="Vascular access",
