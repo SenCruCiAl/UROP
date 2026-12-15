@@ -38,19 +38,33 @@ namespace SurgiFlow.Runtime.Procedure
             var mf = node.GetComponentInChildren<MeshFilter>(true);
             if (mf == null || mf.sharedMesh == null) { Debug.LogWarning($"[SurgiFlow] zone node '{nodeName}' has no mesh"); return null; }
             // shortcut: PhysX triggers need convex meshes, so concave shapes are approximated by their hull; split the node in Blender if a zone needs concavity.
-            var col = mf.gameObject.AddComponent<MeshCollider>();
-            col.sharedMesh = mf.sharedMesh;
+            // PhysX distance queries are off by millimetres on millimetre-sized hulls in metres, so the hull lives in its own
+            // space where 1 unit = 1 model millimetre, and tips are converted into it (Inside).
+            var toMm = Matrix4x4.Scale(Vector3.one * 1000f) * (modelRoot != null ? modelRoot.worldToLocalMatrix : Matrix4x4.identity) * mf.transform.localToWorldMatrix;
+            var verts = mf.sharedMesh.vertices;
+            for (int i = 0; i < verts.Length; i++) verts[i] = toMm.MultiplyPoint3x4(verts[i]);
+            var hull = new Mesh { name = nodeName + "_hull_mm", indexFormat = mf.sharedMesh.indexFormat, vertices = verts, triangles = mf.sharedMesh.triangles };
+            var volume = new GameObject(nodeName + "_zone_mm") { layer = 2 }; // Ignore Raycast
+            var col = volume.AddComponent<MeshCollider>();
             col.convex = true;
             col.isTrigger = true;
+            col.sharedMesh = hull;
             var z = mf.gameObject.AddComponent<InteractionZone>();
             z.nodeName = nodeName; z.enterEvent = enterEvent; z.exitEvent = exitEvent; z.modelRoot = modelRoot; z._sink = sink;
             z._col = col;
-            Debug.Log($"[SurgiFlow] zone '{nodeName}' -> {enterEvent}, collider size {col.bounds.size * 1000f} mm");
+            Debug.Log($"[SurgiFlow] zone '{nodeName}' -> {enterEvent}, collider size {col.bounds.size} mm");
             return z;
         }
 
         MeshCollider _col;
         bool _primed;
+
+        void OnDestroy()
+        {
+            if (_col == null) return;
+            Destroy(_col.sharedMesh);
+            Destroy(_col.gameObject);
+        }
 
         Vector3 Local(Vector3 world) => modelRoot != null ? modelRoot.InverseTransformPoint(world) : world;
 
@@ -65,8 +79,9 @@ namespace SurgiFlow.Runtime.Procedure
                 var tip = kv.Key;
                 if (tip == null || !tip.enabled) continue;
                 Vector3 p = tip.transform.position;
-                float r = tip.bounds.extents.x;
-                bool inside = (_col.ClosestPoint(p) - p).sqrMagnitude <= r * r; // ClosestPoint returns p itself when p is inside
+                float r = tip.bounds.extents.x * 1000f / (modelRoot != null ? modelRoot.lossyScale.x : 1f);
+                Vector3 mm = Local(p) * 1000f;
+                bool inside = (_col.ClosestPoint(mm) - mm).sqrMagnitude <= r * r; // ClosestPoint returns the point itself when it is inside
                 if (inside && !_primed) _inside[tip] = (Local(p), 0f); // a tip that starts inside is not the trainee's doing: no event
                 else if (inside) Stay(tip, kv.Value);
                 else if (_inside.ContainsKey(tip)) _gone.Add(tip);
