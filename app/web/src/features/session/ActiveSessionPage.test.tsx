@@ -51,6 +51,7 @@ describe('ActiveSessionPage crash recovery', () => {
       </ToastProvider>,
     );
     await screen.findByRole('timer');
+    await waitFor(() => expect(listeners.size).toBe(1)); // the page subscribes in an effect, after the timer is on screen
     act(() => listeners.forEach((cb) => cb({ type: 'crashed', hasCheckpoint: true })));
     fireEvent.click(await screen.findByRole('button', { name: /resume from checkpoint/i }));
 
@@ -63,6 +64,7 @@ describe('ActiveSessionPage crash recovery', () => {
     // the resumed run's 'ended' is recorded on the NEW session only
     await waitFor(() => expect(screen.queryByText(/stopped unexpectedly/i)).toBeNull());
     await screen.findByRole('timer');
+    await waitFor(() => expect(listeners.size).toBe(1)); // the page subscribes in an effect, after the timer is on screen
     act(() => listeners.forEach((cb) => cb({ type: 'ended', status: 'completed', summary: {} })));
     await waitFor(() => expect(api.endSession).toHaveBeenCalledWith('new', { status: 'completed', summary: {} }));
     expect(api.endSession).not.toHaveBeenCalledWith('old', expect.objectContaining({ status: 'completed' }));
