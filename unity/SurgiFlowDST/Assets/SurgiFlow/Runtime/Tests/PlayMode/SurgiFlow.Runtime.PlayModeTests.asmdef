@@ -1,0 +1,11 @@
+{
+  "name": "SurgiFlow.Runtime.PlayModeTests",
+  "rootNamespace": "SurgiFlow.Runtime.Tests",
+  "references": [ "SurgiFlow.Runtime", "Unity.InputSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "overrideReferences": true,
+  "precompiledReferences": [ "nunit.framework.dll" ],
+  "autoReferenced": false,
+  "defineConstraints": [ "UNITY_INCLUDE_TESTS" ]
+}
