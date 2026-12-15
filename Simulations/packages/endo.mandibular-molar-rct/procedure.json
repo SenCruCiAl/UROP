@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "id": "endo.mandibular-molar-rct",
+  "title": "Root canal treatment: mandibular first molar (three canals)",
+  "validationStatus": "draft",
+  "disclaimer": "Draft, not clinically reviewed. Illustrative parametric tooth, not CT-derived; one canal configuration (2 mesial, 1 distal) of several that occur. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+  "anatomy": [
+    {
+      "id": "tooth",
+      "name": "Tooth (enamel crown, dentin, roots)",
+      "node": "tooth_46_body",
+      "provenance": "John et al. 2025, J Dent Sci 21(1):265-273, doi:10.1016/j.jds.2025.08.026 (CBCT, Malay M1): crown height 6.75 (0.86) mm, mesial root length 12.69 (1.77) mm, anatomical (CEJ) landmarks"
+    },
+    {
+      "id": "pulp-chamber",
+      "name": "Pulp chamber",
+      "node": "tooth_46_pulp_chamber",
+      "provenance": "unverified, visual"
+    },
+    {
+      "id": "canal-mb",
+      "name": "Canal, mesiobuccal",
+      "node": "tooth_46_canal_mb",
+      "provenance": "Mesial canals mean Schneider angle 25.3 deg, micro-CT of mandibular first/second molars (Tang et al., BMC Oral Health 2025;25:297); Median canal diameter 1 mm from the apex: MB 0.40, ML 0.38, D 0.46 mm (Wu et al., cited in Int J Oral Sci 2017, ijos201729; secondary)"
+    },
+    {
+      "id": "canal-ml",
+      "name": "Canal, mesiolingual",
+      "node": "tooth_46_canal_ml",
+      "provenance": "Mesial canals mean Schneider angle 25.3 deg, micro-CT of mandibular first/second molars (Tang et al., BMC Oral Health 2025;25:297); Median canal diameter 1 mm from the apex: MB 0.40, ML 0.38, D 0.46 mm (Wu et al., cited in Int J Oral Sci 2017, ijos201729; secondary)"
+    },
+    {
+      "id": "canal-d",
+      "name": "Canal, distal",
+      "node": "tooth_46_canal_d",
+      "provenance": "Distobuccal/distolingual canals ~13.8 deg in three-rooted mandibular first molars (J Endod, Part II curvature study); applied to the single distal canal: unverified; Median canal diameter 1 mm from the apex: MB 0.40, ML 0.38, D 0.46 mm (Wu et al., cited in Int J Oral Sci 2017, ijos201729; secondary)"
+    },
+    {
+      "id": "holder",
+      "name": "Gum and jaw (visual only)",
+      "node": "holder_training_block",
+      "provenance": "Visual only, not anatomical"
+    },
+    {
+      "id": "adjacent-teeth",
+      "name": "Neighbouring teeth (visual only)",
+      "node": "environment_adjacent_teeth",
+      "provenance": "Visual only: scaled copies of the parametric tooth"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "access-bur",
+      "name": "Access bur",
+      "node": "instrument_access_bur",
+      "dimensions": {
+        "headDiameter": {
+          "value": 1.6,
+          "unit": "mm",
+          "source": "unverified"
+        },
+        "overallLength": {
+          "value": 21.0,
+          "unit": "mm",
+          "source": "unverified"
+        }
+      }
+    },
+    {
+      "id": "k-file-15",
+      "name": "K-file ISO 15",
+      "node": "instrument_kfile_15",
+      "dimensions": {
+        "tipDiameter": {
+          "value": 0.15,
+          "unit": "mm",
+          "source": "unverified"
+        },
+        "taper": {
+          "value": 0.02,
+          "unit": "mm/mm",
+          "source": "unverified"
+        },
+        "lengthTipToHandle": {
+          "value": 25.0,
+          "unit": "mm",
+          "source": "unverified"
+        }
+      }
+    },
+    {
+      "id": "gutta-percha-30",
+      "name": "Gutta-percha point ISO 30",
+      "node": "instrument_gutta_percha_30",
+      "dimensions": {
+        "tipDiameter": {
+          "value": 0.3,
+          "unit": "mm",
+          "source": "unverified"
+        },
+        "length": {
+          "value": 28.0,
+          "unit": "mm",
+          "source": "unverified"
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "access-opening",
+      "title": "Access opening",
+      "goal": "Open the occlusal surface with the bur until the pulp chamber is reached.",
+      "instruments": [
+        "access-bur"
+      ],
+      "completeOn": {
+        "event": "chamber_reached"
+      }
+    },
+    {
+      "id": "locate-mb",
+      "title": "Locate the mesiobuccal canal",
+      "goal": "Find the mesiobuccal orifice and enter the canal with the file.",
+      "instruments": [
+        "k-file-15"
+      ],
+      "completeOn": {
+        "event": "canal_mb_entered"
+      }
+    },
+    {
+      "id": "locate-ml",
+      "title": "Locate the mesiolingual canal",
+      "goal": "Find the mesiolingual orifice and enter the canal with the file.",
+      "instruments": [
+        "k-file-15"
+      ],
+      "completeOn": {
+        "event": "canal_ml_entered"
+      }
+    },
+    {
+      "id": "locate-d",
+      "title": "Locate the distal canal",
+      "goal": "Find the distal orifice and enter the canal with the file.",
+      "instruments": [
+        "k-file-15"
+      ],
+      "completeOn": {
+        "event": "canal_d_entered"
+      }
+    },
+    {
+      "id": "working-length",
+      "title": "Working length (all canals)",
+      "goal": "Record a working length for each canal.",
+      "instruments": [
+        "k-file-15"
+      ],
+      "completeOn": "manual"
+    },
+    {
+      "id": "cleaning-shaping",
+      "title": "Cleaning and shaping",
+      "goal": "Shape each canal to its working length; keep the mesial canals away from the furcal (distal) wall.",
+      "instruments": [
+        "k-file-15"
+      ],
+      "completeOn": "manual"
+    },
+    {
+      "id": "obturation",
+      "title": "Obturation",
+      "goal": "Fill each canal to its working length.",
+      "instruments": [
+        "gutta-percha-30"
+      ],
+      "completeOn": "manual"
+    }
+  ],
+  "errors": [
+    {
+      "id": "perforation",
+      "name": "Perforation",
+      "event": "perforation",
+      "definition": "An instrument tip passes from inside the pulp space through the outer surface of tooth_46_body (includes strip perforation of the mesial root's furcal wall). Geometric contact event, no force model."
+    },
+    {
+      "id": "over-instrumentation",
+      "name": "Over-instrumentation",
+      "event": "apex_overshoot",
+      "definition": "A file or gutta-percha tip is advanced past the apical end of any tooth_46_canal_* (the modelled apex)."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "step-duration",
+      "name": "Time per step",
+      "unit": "s",
+      "definition": "Time from step start to completion, per step.",
+      "source": "Descriptive measure; no reference value (Literature & Research/architecture/10 section 5)"
+    },
+    {
+      "id": "error-event-count",
+      "name": "Perforations",
+      "unit": "count",
+      "definition": "Number of perforation events.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "count",
+        "event": "perforation"
+      }
+    },
+    {
+      "id": "max-canal-depth",
+      "name": "Maximum instrument depth into any canal",
+      "unit": "mm",
+      "definition": "Largest distance an instrument tip travelled from where it entered a canal, in model millimetres.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "max",
+        "event": "canal_exited",
+        "field": "maxDepthMm"
+      }
+    },
+    {
+      "id": "time-to-find-ml",
+      "name": "Time to locate the mesiolingual canal",
+      "unit": "s",
+      "definition": "Duration of the locate-ml step.",
+      "source": "Descriptive measure; no reference value",
+      "compute": {
+        "kind": "stepDuration",
+        "step": "locate-ml"
+      }
+    }
+  ],
+  "zones": [
+    {
+      "node": "tooth_46_pulp_chamber",
+      "enterEvent": "chamber_reached"
+    },
+    {
+      "node": "tooth_46_canal_mb",
+      "enterEvent": "canal_mb_entered",
+      "exitEvent": "canal_exited"
+    },
+    {
+      "node": "tooth_46_canal_ml",
+      "enterEvent": "canal_ml_entered",
+      "exitEvent": "canal_exited"
+    },
+    {
+      "node": "tooth_46_canal_d",
+      "enterEvent": "canal_d_entered",
+      "exitEvent": "canal_exited"
+    }
+  ]
+}

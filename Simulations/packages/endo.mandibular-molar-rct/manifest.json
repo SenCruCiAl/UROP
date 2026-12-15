@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "endo.mandibular-molar-rct",
+  "version": "0.2.0",
+  "title": "Root canal: mandibular first molar (draft)",
+  "anatomicalRegion": "Mandible, first molar (illustrative)",
+  "procedureCategory": "Endodontics",
+  "minRuntime": "0.1.0",
+  "entry": {
+    "kind": "gltf",
+    "path": "endo.mandibular-molar-rct.glb"
+  },
+  "files": [
+    {
+      "path": "endo.mandibular-molar-rct.glb",
+      "sha256": "8a9315b0c16161d090c5da48627c56a9d16039b75cf37e254cd43723337ca426",
+      "size": 4650804,
+      "kind": "model"
+    },
+    {
+      "path": "export-info.json",
+      "sha256": "5b2f64beb0cddf52aae1f8a3294630a2b70fa70c9306a54aa3adfc80a8e006fb",
+      "size": 383,
+      "kind": "config"
+    },
+    {
+      "path": "procedure.json",
+      "sha256": "3d41c18cc0a7ca12022bcc724d2393b5ff5c3d606b219e0980bfa9df7aa08cd7",
+      "size": 8042,
+      "kind": "config"
+    },
+    {
+      "path": "provenance.json",
+      "sha256": "09b6032818f32b0a1b2e6ee86d48ec162755ab0e05d5ef3deab62b87698047f8",
+      "size": 4652,
+      "kind": "config"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "notes": "Draft, not clinically reviewed. Illustrative geometry, not imaging-derived; unverified values in Project Info/review-queue.md"
+  },
+  "source": {
+    "tool": "blender",
+    "toolVersion": "5.2.3 LTS",
+    "sourceFile": "sim_molar_rct.blend"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "vasc.iv-cannulation-forearm",
+  "version": "0.2.0",
+  "title": "Peripheral IV cannulation (forearm, draft)",
+  "anatomicalRegion": "Upper limb, forearm (illustrative)",
+  "procedureCategory": "Vascular access",
+  "minRuntime": "0.1.0",
+  "entry": {
+    "kind": "gltf",
+    "path": "vasc.iv-cannulation-forearm.glb"
+  },
+  "files": [
+    {
+      "path": "export-info.json",
+      "sha256": "84281b37357766fc6a0630ede97ef64e210c3983fc70b36d527d322708fd10e4",
+      "size": 390,
+      "kind": "config"
+    },
+    {
+      "path": "procedure.json",
+      "sha256": "a3c37b57e3add0dd6179f00db03b63aa91ca972ba6fc616f5110a4e8c89dc623",
+      "size": 5908,
+      "kind": "config"
+    },
+    {
+      "path": "provenance.json",
+      "sha256": "2a1d135f5bde1afb6b8a3349ea823670591eac4be6b91616155965cc44c0aa9c",
+      "size": 2624,
+      "kind": "config"
+    },
+    {
+      "path": "vasc.iv-cannulation-forearm.glb",
+      "sha256": "85c7c9c610d536eb3ce6e216d4aa65f59737d2e504d2eed401b35fe2ef7238a5",
+      "size": 8651840,
+      "kind": "model"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "notes": "Draft, not clinically reviewed. Illustrative geometry, not imaging-derived; unverified values in Project Info/review-queue.md"
+  },
+  "source": {
+    "tool": "blender",
+    "toolVersion": "5.2.3 LTS",
+    "sourceFile": "sim_iv_cannulation.blend"
+  }
+}

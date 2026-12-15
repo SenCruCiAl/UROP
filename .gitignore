@@ -1,11 +1,10 @@
-# ---- Python prototype ----
+# ---- Python ----
 __pycache__/
 *.pyc
 .venv/
 venv/
-intro-root-canal-game/outputs/
 
-# ---- Unity (for the upcoming Unity projects under unity/) ----
+# ---- Unity (Simulations/unity) ----
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
@@ -33,8 +32,8 @@ Thumbs.db
 *.swp
 
 # Local desktop-app profile (launcher) and Unity build log
-app/desktop/.userdata/
-unity/runtime-build.log
+Code/app-core/.userdata/
+Simulations/unity/runtime-build.log
 
 # Python packaging leftovers
 *.egg-info/
