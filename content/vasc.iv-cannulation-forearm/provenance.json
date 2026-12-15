@@ -1,7 +1,7 @@
 {
   "package": "vasc.iv-cannulation-forearm",
   "status": "draft, not clinically reviewed",
-  "geometry": "ILLUSTRATIVE flat tissue layers and a swept vein, not imaging-derived. Not for clinical use.",
+  "geometry": "ILLUSTRATIVE tapered forearm segment with tissue layers, a swept vein, procedural baked textures and cloth-simulated drapes; not imaging-derived. Not for clinical use.",
   "generator": "app/pipeline/blender/assets/build_sim_iv_cannulation.py",
   "units": "metres in the glb (+Y up, glTF); values below in mm",
   "dimensions": {
@@ -30,8 +30,19 @@
       "unit": "mm",
       "source": "unverified"
     },
-    "muscleLayer": {
-      "value": 10.0,
+    "forearmHalfWidth": {
+      "value": [
+        44.0,
+        33.0
+      ],
+      "unit": "mm",
+      "source": "unverified"
+    },
+    "forearmHalfHeight": {
+      "value": [
+        33.0,
+        26.0
+      ],
       "unit": "mm",
       "source": "unverified"
     },
@@ -52,15 +63,18 @@
     }
   },
   "triangles": {
-    "environment_tourniquet": 96,
-    "forearm_muscle_layer": 12,
-    "forearm_skin": 12,
-    "forearm_subcutaneous": 12,
-    "forearm_vein_cephalic": 1664,
-    "forearm_vein_lumen": 1664,
-    "instrument_iv_catheter_20g": 240,
-    "instrument_iv_needle_20g": 72,
-    "total": 3772
+    "environment_drape": 18920,
+    "environment_table": 188,
+    "environment_tourniquet": 960,
+    "environment_tourniquet_clip": 376,
+    "forearm_muscle_layer": 7836,
+    "forearm_skin": 29792,
+    "forearm_subcutaneous": 9792,
+    "forearm_vein_cephalic": 3904,
+    "forearm_vein_lumen": 3904,
+    "instrument_iv_catheter_20g": 1032,
+    "instrument_iv_needle_20g": 1360,
+    "total": 78064
   },
   "blender": "5.2.3 LTS"
 }

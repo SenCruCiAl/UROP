@@ -3,7 +3,7 @@
   "id": "neuro.lumbar-puncture",
   "title": "Lumbar puncture at L3-L4 (midline approach)",
   "validationStatus": "draft",
-  "disclaimer": "Draft, not clinically reviewed. Illustrative block-model spine, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+  "disclaimer": "Draft, not clinically reviewed. Illustrative parametric spine, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
   "anatomy": [
     {
       "id": "skin",
@@ -88,6 +88,24 @@
       "name": "L5 vertebra",
       "node": "spine_l5_vertebra",
       "provenance": "unverified (reuses L3/L4 values)"
+    },
+    {
+      "id": "muscle-left",
+      "name": "Paraspinal muscles, left",
+      "node": "back_paraspinal_muscle_left",
+      "provenance": "unverified, visual"
+    },
+    {
+      "id": "muscle-right",
+      "name": "Paraspinal muscles, right",
+      "node": "back_paraspinal_muscle_right",
+      "provenance": "unverified, visual"
+    },
+    {
+      "id": "drape",
+      "name": "Sterile drape",
+      "node": "environment_drape",
+      "provenance": "Visual only"
     }
   ],
   "instruments": [

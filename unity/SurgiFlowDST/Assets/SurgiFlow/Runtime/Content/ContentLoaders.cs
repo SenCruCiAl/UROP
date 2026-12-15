@@ -43,7 +43,9 @@ namespace SurgiFlow.Runtime.Content
         public async Task<GameObject> LoadAsync(string entryFullPath, Transform parent)
         {
             var gltf = new GLTFast.GltfImport();
-            if (!await gltf.Load(new Uri(entryFullPath))) throw new InvalidDataException("glTF load failed: " + Path.GetFileName(entryFullPath));
+            // Without mipmaps (glTFast's default) fine skin and fabric textures shimmer at a distance.
+            var settings = new GLTFast.ImportSettings { GenerateMipMaps = true, AnisotropicFilterLevel = 8 };
+            if (!await gltf.Load(new Uri(entryFullPath), settings)) throw new InvalidDataException("glTF load failed: " + Path.GetFileName(entryFullPath));
             var root = new GameObject(Path.GetFileNameWithoutExtension(entryFullPath));
             root.transform.SetParent(parent, false);
             if (!await gltf.InstantiateMainSceneAsync(root.transform)) throw new InvalidDataException("glTF instantiate failed");

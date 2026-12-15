@@ -3,7 +3,7 @@
   "id": "skin.laceration-suturing",
   "title": "Simple interrupted suturing of a linear skin laceration",
   "validationStatus": "draft",
-  "disclaimer": "Draft, not clinically reviewed. Illustrative layered skin pad, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
+  "disclaimer": "Draft, not clinically reviewed. Illustrative layered skin patch, not imaging-derived. For training research only; not for clinical use. Metrics are descriptive and do not indicate clinical competence.",
   "anatomy": [
     {
       "id": "epidermis",
@@ -82,6 +82,12 @@
       "name": "Planned bite 4 (exit)",
       "node": "guide_bite_4_exit",
       "provenance": "Bite 3-5 mm from the edge, spacing 6-8 mm (Queensland Ambulance CPP, simple interrupted suturing); bite ~3-4 mm, knots 5-10 mm apart (MSD Manual, simple interrupted sutures)"
+    },
+    {
+      "id": "drape",
+      "name": "Sterile drape",
+      "node": "environment_drape",
+      "provenance": "Visual only"
     }
   ],
   "instruments": [
@@ -90,7 +96,7 @@
       "name": "Curved needle, 3/8 circle",
       "node": "instrument_suture_needle_3_8",
       "dimensions": {
-        "chord": {
+        "arcLength": {
           "value": 19.0,
           "unit": "mm",
           "source": "unverified"
@@ -128,52 +134,100 @@
       "completeOn": "manual"
     },
     {
-      "id": "suture-1",
-      "title": "Suture 1",
-      "goal": "Enter at target 1 on the near side, pass through the wound, and exit at target 1 on the far side; tie the knot.",
+      "id": "suture-1-enter",
+      "title": "Suture 1: enter",
       "instruments": [
-        "needle-holder",
-        "suture-needle"
+        "suture-needle",
+        "needle-holder"
+      ],
+      "completeOn": {
+        "event": "bite_1_entry"
+      },
+      "goal": "Place the needle point on the green entry dot 1 on the near side and push it into the skin."
+    },
+    {
+      "id": "suture-1-exit",
+      "title": "Suture 1: cross and exit",
+      "instruments": [
+        "suture-needle",
+        "needle-holder"
       ],
       "completeOn": {
         "event": "bite_1_exit"
-      }
+      },
+      "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 1 on the far side; tie the knot."
     },
     {
-      "id": "suture-2",
-      "title": "Suture 2",
-      "goal": "Enter at target 2 on the near side, pass through the wound, and exit at target 2 on the far side; tie the knot.",
+      "id": "suture-2-enter",
+      "title": "Suture 2: enter",
       "instruments": [
-        "needle-holder",
-        "suture-needle"
+        "suture-needle",
+        "needle-holder"
+      ],
+      "completeOn": {
+        "event": "bite_2_entry"
+      },
+      "goal": "Place the needle point on the green entry dot 2 on the near side and push it into the skin."
+    },
+    {
+      "id": "suture-2-exit",
+      "title": "Suture 2: cross and exit",
+      "instruments": [
+        "suture-needle",
+        "needle-holder"
       ],
       "completeOn": {
         "event": "bite_2_exit"
-      }
+      },
+      "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 2 on the far side; tie the knot."
     },
     {
-      "id": "suture-3",
-      "title": "Suture 3",
-      "goal": "Enter at target 3 on the near side, pass through the wound, and exit at target 3 on the far side; tie the knot.",
+      "id": "suture-3-enter",
+      "title": "Suture 3: enter",
       "instruments": [
-        "needle-holder",
-        "suture-needle"
+        "suture-needle",
+        "needle-holder"
+      ],
+      "completeOn": {
+        "event": "bite_3_entry"
+      },
+      "goal": "Place the needle point on the green entry dot 3 on the near side and push it into the skin."
+    },
+    {
+      "id": "suture-3-exit",
+      "title": "Suture 3: cross and exit",
+      "instruments": [
+        "suture-needle",
+        "needle-holder"
       ],
       "completeOn": {
         "event": "bite_3_exit"
-      }
+      },
+      "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 3 on the far side; tie the knot."
     },
     {
-      "id": "suture-4",
-      "title": "Suture 4",
-      "goal": "Enter at target 4 on the near side, pass through the wound, and exit at target 4 on the far side; tie the knot.",
+      "id": "suture-4-enter",
+      "title": "Suture 4: enter",
       "instruments": [
-        "needle-holder",
-        "suture-needle"
+        "suture-needle",
+        "needle-holder"
+      ],
+      "completeOn": {
+        "event": "bite_4_entry"
+      },
+      "goal": "Place the needle point on the green entry dot 4 on the near side and push it into the skin."
+    },
+    {
+      "id": "suture-4-exit",
+      "title": "Suture 4: cross and exit",
+      "instruments": [
+        "suture-needle",
+        "needle-holder"
       ],
       "completeOn": {
         "event": "bite_4_exit"
-      }
+      },
+      "goal": "Keep rolling the needle along its curve, through the wound, until it comes out at the green exit dot 4 on the far side; tie the knot."
     },
     {
       "id": "check-closure",
@@ -193,7 +247,7 @@
   "metrics": [
     {
       "id": "step-duration",
-      "name": "Time per suture",
+      "name": "Time per step",
       "unit": "s",
       "definition": "Time from step start to completion, per step.",
       "source": "Descriptive measure; no reference value (docs/app/10 section 5)"
@@ -202,7 +256,7 @@
       "id": "skin-entries",
       "name": "Skin entries",
       "unit": "count",
-      "definition": "Number of times the needle point entered skin_epidermis (each bite should need two).",
+      "definition": "Number of times the needle point entered the skin_epidermis contact hull, which spans the wound (one per clean bite).",
       "source": "Descriptive measure; no reference value",
       "compute": {
         "kind": "count",

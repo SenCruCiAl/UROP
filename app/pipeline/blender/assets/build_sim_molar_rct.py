@@ -10,9 +10,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import build_endo_root_canal as endo  # noqa: E402  (instrument builders + materials of the incisor package)
+import realism as rl  # noqa: E402
 import sim_common as sc  # noqa: E402
 
 PKG = "endo.mandibular-molar-rct"
@@ -52,11 +53,22 @@ def superellipse(th, a, b, n=N_SUPER):
     return (a * math.copysign(abs(c) ** (2 / n), c), b * math.copysign(abs(s) ** (2 / n), s))
 
 
+def fissure(x, y):
+    """0..1 depth of the groove pattern between the five cusps (visual): central groove plus buccal, distobuccal and lingual."""
+    a, b = MD / 2, BL / 2
+    cy = 0.10 * b * math.sin(4.2 * x / a)
+    g = math.exp(-((y - cy) / 0.20) ** 2) * sc.smooth((0.66 * a - abs(x)) / 0.8)
+    for gx, side, slant in ((-0.24 * a, -1, 0.05), (0.34 * a, -1, 0.10), (-0.08 * a, 1, 0.12)):
+        if side * y > 0:
+            g = max(g, 0.9 * math.exp(-((x - gx - slant * y) / 0.20) ** 2) * sc.smooth((0.80 * b - abs(y)) / 0.8))
+    return g
+
+
 def occlusal_h(x, y):
     a, b = MD / 2, BL / 2
     raw = lambda px, py: sum(h * math.exp(-((px - cx * a) ** 2 + (py - cy * b) ** 2) / (2 * 1.7 ** 2)) for cx, cy, h in CUSPS)  # noqa: E731
     peak = max(raw(cx * a, cy * b) for cx, cy, _ in CUSPS)
-    return CROWN_H - CUSP_H + CUSP_H * raw(x, y) / peak
+    return CROWN_H - CUSP_H + CUSP_H * raw(x, y) / peak - 0.45 * fissure(x, y)
 
 
 def crown_pos(th, s):
@@ -144,15 +156,23 @@ def chamber_pos(th, s):
     return (x, y, z)
 
 
+def crest(x):
+    """Gum height along the ridge: scalloped, with a papilla between the teeth."""
+    return 1.1 + 1.5 * math.exp(-((abs(x) - MD / 2) / 1.0) ** 2)
+
+
+def solid_tooth(tris):
+    """Crown and both roots fused into one smooth surface, without the pulp space."""
+    return rl.organic("tooth", [sc.blob("crown", crown_pos, 160, 130), root_mesh("m"), root_mesh("d")], 0.10, 2, tris)
+
+
 def build():
     scene, pkg, subs = sc.new_scene(PKG)
     A, I, E = subs["Anatomy"], subs["Instruments"], subs["Environment"]
     m = {n: endo.make_material(n) for n in endo.MATERIALS}
-    tooth = sc.obj("tooth_46_body", sc.blob("crown", crown_pos, 64, 48), [m["mat_dentin"], m["mat_enamel"]], A)
-    for r in ("m", "d"):
-        o = sc.scratch_obj(root_mesh(r))
-        sc.boolean(tooth, o, "UNION")
-        sc.drop(o)
+    plain = sc.material("mat_unbaked", (0.8, 0.8, 0.8))
+    tooth = sc.obj("tooth_46_body", solid_tooth(30000), [plain], A)
+    body = solid_tooth(9000)  # lighter copy for the sockets and the neighbouring teeth
     objs = {"tooth_46_body": tooth}
     objs["tooth_46_pulp_chamber"] = sc.obj("tooth_46_pulp_chamber", sc.blob("ch", chamber_pos, 40, 24), [m["mat_pulp"]], A)
     for c in ("mb", "ml", "d"):
@@ -160,14 +180,33 @@ def build():
         objs[f"tooth_46_canal_{c}"] = sc.obj(f"tooth_46_canal_{c}", sc.tube(c, pts, radii, 16, ref=(1, 0, 0)), [m["mat_pulp"]], A)
     for n in ("tooth_46_pulp_chamber", "tooth_46_canal_mb", "tooth_46_canal_ml", "tooth_46_canal_d"):
         sc.boolean(tooth, objs[n])           # hollow pulp space so the section shows the canals
-    for p in tooth.data.polygons:            # enamel above the CEJ on the outer surface (visual: no separate enamel layer)
-        p.material_index = 1 if p.center.z > 0.05 * sc.MM and p.normal.z > -0.2 and (p.center.z > CH_ROOF * sc.MM + 0.0016 or
-                                                                                    abs(p.center.x) > 3.6 * sc.MM or abs(p.center.y) > 2.7 * sc.MM) else 0
-    objs["holder_training_block"] = sc.obj("holder_training_block", sc.box("hb", (19, 15, ROOT_L + 2.4 - 2.0), (0, 0, -2.0 - (ROOT_L + 2.4 - 2.0) / 2), 1.0),
-                                           [m["mat_holder_gum"]], E, smooth_shade=False)
-    objs["instrument_access_bur"] = endo.build_bur([m["mat_steel"], m["mat_bur_head"]], I, (16 * sc.MM, 0, 9 * sc.MM))
-    objs["instrument_kfile_15"] = endo.build_kfile([m["mat_steel"], m["mat_handle_iso_15"]], I, (22 * sc.MM, 0, 9 * sc.MM))
-    objs["instrument_gutta_percha_30"] = endo.build_gp(m["mat_gutta_percha"], I, (28 * sc.MM, 0, 9 * sc.MM))
+
+    # Gum ridge with sockets, second premolar and second molar (visual only: scaled copies of the same parametric tooth).
+    mates = []
+    for x, sx, sy, flip in ((-MD / 2 - 3.55, 0.63, 0.80, 1), (MD / 2 + 5.15, 0.92, 0.96, 1)):
+        me = body.copy()
+        me.transform(Matrix.Translation(Vector((x, 0, -0.2)) * sc.MM) @ Matrix.Diagonal((sx * flip, sy, 0.94, 1)))
+        mates.append(me)
+    gum = sc.obj("holder_training_block", rl.gum_ridge("gum", 40.0, 8.0, ROOT_L + 3.5, crest), [plain], E)
+    for me in (*mates, body):
+        o = sc.scratch_obj(me.copy())
+        sc.boolean(gum, o)
+        sc.drop(o)
+    objs["holder_training_block"] = gum
+    objs["environment_adjacent_teeth"] = sc.obj("environment_adjacent_teeth", sc.join_meshes("adjacent", mates), [plain], E)
+
+    objs["instrument_access_bur"] = endo.build_bur([m["mat_steel"], m["mat_bur_head"]], I, (9 * sc.MM, 0, 13 * sc.MM))
+    objs["instrument_kfile_15"] = endo.build_kfile([m["mat_steel"], m["mat_handle_iso_15"]], I, (16 * sc.MM, 0, 13 * sc.MM))
+    objs["instrument_gutta_percha_30"] = endo.build_gp(m["mat_gutta_percha"], I, (21 * sc.MM, 0, 13 * sc.MM))
+    objs["instrument_handpiece"] = scene.objects["instrument_handpiece"]
+
+    rl.set_mask(tooth, "mask_fissure", lambda x, y, z: fissure(x, y) ** 2 if z > 3.8 else 0.0)
+    rl.bake_look(tooth, "molar_tooth", rl.tooth_look(0.0, CROWN_H), 2048)
+    rl.bake_look(objs["environment_adjacent_teeth"], "molar_neighbours", rl.tooth_look(0.0, CROWN_H), 1024)
+    rl.crisp(gum, 50)
+    rl.bake_look(gum, "molar_gum", rl.gum_look, 2048, ao=0.25)
+    for n, at in (("tooth_46_body", (0, -5.0, 3.0)), ("holder_training_block", (-4, -7.5, -7)), ("environment_adjacent_teeth", (-9.1, -3.8, 3.0))):
+        rl.helper(n + "_label", objs[n], at, A if n.startswith("tooth") else E)
     sc.tag(objs, {"tooth_46_body": "; ".join([SRC_JOHN, SRC_MD, SRC_BL, SRC_TRUNK, SRC_DANGER]),
                   "tooth_46_canal_mb": SRC_CURV_M + "; " + SRC_APICAL, "tooth_46_canal_ml": SRC_CURV_M + "; " + SRC_APICAL,
                   "tooth_46_canal_d": SRC_CURV_D + "; " + SRC_APICAL})
@@ -204,7 +243,8 @@ def procedure():
             {"id": "pulp-chamber", "name": "Pulp chamber", "node": "tooth_46_pulp_chamber", "provenance": "unverified, visual"},
         ] + [{"id": f"canal-{c}", "name": f"Canal, {n}", "node": f"tooth_46_canal_{c}",
               "provenance": (SRC_CURV_D if c == "d" else SRC_CURV_M) + "; " + SRC_APICAL} for c, n in canals.items()]
-          + [{"id": "holder", "name": "Training block (non-anatomical)", "node": "holder_training_block", "provenance": "Non-anatomical holder, visual"}],
+          + [{"id": "holder", "name": "Gum and jaw (visual only)", "node": "holder_training_block", "provenance": "Visual only, not anatomical"},
+             {"id": "adjacent-teeth", "name": "Neighbouring teeth (visual only)", "node": "environment_adjacent_teeth", "provenance": "Visual only: scaled copies of the parametric tooth"}],
         "instruments": [
             {"id": "access-bur", "name": "Access bur", "node": "instrument_access_bur",
              "dimensions": {"headDiameter": sc.sourced(endo.BUR_HEAD_D, "mm"), "overallLength": sc.sourced(endo.BUR_LEN, "mm")}},
@@ -252,7 +292,7 @@ def main():
     sc.export(scene, pkg, PKG, BLEND)
     sc.write_json(PKG, "procedure.json", procedure())
     sc.write_provenance(PKG, objs, {
-        "geometry": "ILLUSTRATIVE parametric mandibular first molar (5-cusp superellipse crown, two swept elliptical roots, 3 canals), not CT-derived. "
+        "geometry": "ILLUSTRATIVE parametric mandibular first molar (5-cusp superellipse crown with grooves, two swept elliptical roots, 3 canals, baked procedural textures), not CT-derived. Gum ridge and neighbouring teeth are visual only. "
                     "Enamel is a material on the crown surface, not a separate layer. Not for clinical use.",
         "generator": "app/pipeline/blender/assets/build_sim_molar_rct.py",
         "units": "metres in the glb (+Y up, glTF); values below in mm",
@@ -270,13 +310,13 @@ def main():
             "chamberRoof": sc.sourced(CH_ROOF, "mm above CEJ"), "canalShortOfRootTip": sc.sourced(CANAL_SHORT, "mm", endo.PROTO_SRC),
         },
     })
-    hide = ("instrument_access_bur", "instrument_kfile_15", "instrument_gutta_percha_30", "holder_training_block")
+    hide = ("instrument_access_bur", "instrument_handpiece", "instrument_kfile_15", "instrument_gutta_percha_30", "holder_training_block", "environment_adjacent_teeth")
     sc.render_previews(scene, objs, [
-        ("overview.png", (40, -55, 30), (6, 0, -2), (), (), -1000),
+        ("overview.png", (-24, -52, 34), (4, 0, 3), (), (), -1000),
         ("tooth.png", (-22, -32, 12), (0, 0, -3), hide, (), -1000),
         ("section_mesial_root.png", (-2.5, -45, -4), (-2.5, 0, -4), hide, ["tooth_46_body", "tooth_46_canal_mb", "tooth_46_pulp_chamber"], -1.8),
         ("section_mid.png", (0, -45, -3), (0, 0, -3), hide, ["tooth_46_body", "tooth_46_pulp_chamber", "tooth_46_canal_mb", "tooth_46_canal_ml", "tooth_46_canal_d"], 0.0),
-    ], "molar_rct")
+    ], "molar_rct", env=rl.studio_env())
     print("[build] done")
 
 

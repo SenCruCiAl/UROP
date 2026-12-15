@@ -11,7 +11,7 @@ Writes:
   content/endo.root-canal-access/provenance.json                sources, dimensions, triangle counts, materials
   docs/images/assets/endo_*.png                                 preview renders
 
-Draft, not clinically reviewed. Geometry is ILLUSTRATIVE (a solid of revolution driven by the dataset means used by the
+Draft, not clinically reviewed. Geometry is ILLUSTRATIVE (a lofted tooth driven by the dataset means used by the
 Unity prototype ToothData.cs), not CT-derived. Every number below carries a source or 'unverified' (docs/review-queue.md).
 Units: millimetres in this file, converted to metres (MM) when meshes are built. Blender is Z up; the glTF export is +Y up.
 """
@@ -24,6 +24,11 @@ import sys
 
 import bmesh
 import bpy
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import realism as rl  # noqa: E402
+import sim_common as sc  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
@@ -44,7 +49,7 @@ PROTO_SRC = "unity/SurgiFlowDST/Assets/SurgiFlow/Endo/Scripts/ToothData.cs Patie
 # CLINICIAN-REVIEW: secondary-source means; review-queue #1
 CANAL_LEN = 21.8      # mm, incisal reference to radiographic apex (CSV mean_length_mm)
 CROWN_LEN = 10.5      # mm (CSV crown_length_mm)
-CROWN_W = 8.5         # mm mesio-distal (CSV crown_width_mm); the model is round in section, labio-lingual not modelled
+CROWN_W = 8.5         # mm mesio-distal (CSV crown_width_mm); the labio-lingual shape (flatten) is visual only
 CURV_DEG = 5.0        # deg apical curvature (CSV curvature_deg)
 APICAL_D = 0.40       # mm apical canal diameter (CSV apical_diameter_mm)
 # CLINICIAN-REVIEW: prototype game values (ToothData.cs), illustrative; review-queue #3
@@ -54,11 +59,6 @@ CHAMBER_FLOOR = CROWN_LEN + 1.5
 CANAL_R_AT_FLOOR = 0.55
 CURVE_START = CHAMBER_FLOOR + 0.55 * (CANAL_LEN - CHAMBER_FLOOR)
 ROOT_TIP = CANAL_LEN + 0.5    # the prototype's outer root surface closes 0.5 mm past the canal end
-# Training block (non-anatomical holder). Values mirror ToothModel.cs BoneHalfWidth / BoneBelowApex; block depth is a visual choice.
-BLOCK_HALF_W = 9.5
-BLOCK_HALF_D = 6.0
-BLOCK_TOP = CROWN_LEN + 1.5
-BLOCK_BOTTOM = CANAL_LEN + 2.4
 
 # ---------------------------------------------------------------- instruments (all mm)
 # CLINICIAN-REVIEW: K-file values follow the ISO 3630-1 convention as already used in InstrumentRig.cs (review-queue #15);
@@ -90,6 +90,8 @@ MATERIALS = {
     "mat_bur_head": ((0.82, 0.80, 0.70), 1.0, 0.45, None, "InstrumentRig.BurHead"),
     "mat_handle_iso_15": ((0.95, 0.95, 0.95), 0.0, 0.50, None, "ISO colour white for #15 (InstrumentRig.IsoColors, review-queue #9)"),
     "mat_gutta_percha": ((0.96, 0.50, 0.28), 0.0, 0.55, 0.30, "ToothModel.Gutta"),
+    "mat_silicone_stop": ((0.12, 0.42, 0.78), 0.0, 0.45, None, "visual choice, silicone stop"),
+    "mat_handpiece": ((0.80, 0.81, 0.83), 1.0, 0.28, None, "visual choice, handpiece"),
 }
 WET = {"mat_pulp"}  # tissue that is wet in the default (opened) state; the glb carries this roughness
 
@@ -99,6 +101,8 @@ def srgb_to_linear(c):
 
 
 def make_material(name):
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
     col, metal, r_dry, r_wet, _ = MATERIALS[name]
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -230,22 +234,53 @@ def tooth_profiles():
         + [(CHAMBER_HALF_W, CHAMBER_FLOOR), (CHAMBER_HALF_W, CHAMBER_ROOF), (0.0, CHAMBER_ROOF)]
     chamber = [(0.0, CHAMBER_ROOF), (CHAMBER_HALF_W, CHAMBER_ROOF), (CHAMBER_HALF_W, CHAMBER_FLOOR), (0.0, CHAMBER_FLOOR)]
     canal_p = [(0.0, CHAMBER_FLOOR)] + [(canal_radius(d), d) for d in canal] + [(0.0, CANAL_LEN)]
-    return {"tooth_11_enamel": enamel, "tooth_11_dentin": dentin_outer + cavity_up,
+    return {"tooth_11_enamel": enamel, "tooth_11_dentin": dentin_outer, "cavity": cavity_up,
             "tooth_11_pulp_chamber": chamber, "tooth_11_canal": canal_p}
 
 
-def build_holder(mat, col):
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts:
-        x, y, z = v.co
-        v.co = (x * 2 * BLOCK_HALF_W * MM, y * 2 * BLOCK_HALF_D * MM,
-                -lerp(BLOCK_TOP, BLOCK_BOTTOM, 0.5 - z) * MM)
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=1.0 * MM, segments=3, affect="EDGES", profile=0.5)
-    me = bpy.data.meshes.new("holder_training_block")
-    bm.to_mesh(me)
-    bm.free()
-    return add_object("holder_training_block", me, [mat], col, smooth=False)
+def flatten(me):
+    """Incisor crown form (visual): thin biting edge, hollowed lingual side (+y) with a cingulum; the root stays round."""
+    for v in me.vertices:
+        d = -v.co.z / MM
+        k = lerp(0.17, 1.0, sc.smooth(d / (CROWN_LEN * 0.88)) ** 0.8)
+        if v.co.y > 0:
+            k *= 1 - 0.30 * math.exp(-((d - 4.2) / 2.0) ** 2) + 0.12 * math.exp(-((d - 8.2) / 1.2) ** 2)
+        v.co.y *= k
+        edge = math.exp(-(d / 0.9) ** 2)
+        v.co.z -= 0.10 * MM * edge * math.cos(v.co.x / MM * 2.1) ** 2 * (abs(v.co.x) > 0.3 * MM)  # faint worn mamelons
+    return me
+
+
+def tooth_meshes():
+    prof = tooth_profiles()
+    out = {n: loft(n, p, SEGS, x_off=centerline_x) for n, p in prof.items()}
+    for n in ("tooth_11_enamel", "tooth_11_dentin"):
+        flatten(out[n])
+    out["tooth_11_dentin"] = sc.join_meshes("tooth_11_dentin", [out["tooth_11_dentin"], out.pop("cavity")])
+    return out
+
+
+def crest(x):
+    """Gum height along the ridge: scalloped, with a papilla between the teeth."""
+    return -CROWN_LEN + 0.6 + 2.6 * math.exp(-((abs(x) - 4.35) / 0.9) ** 2)
+
+
+def build_jaw(objs, cols, plain):
+    """Gum ridge with sockets, and the two neighbouring teeth (both visual only)."""
+    outline = tooth_profiles()["tooth_11_enamel"][:1] + [(half_width(d), d) for d in frange(0.0, CROWN_LEN, 0.35)] \
+        + [(half_width(d), d) for d in frange(CROWN_LEN, CANAL_LEN, 0.5)[1:]] + [(0.0, ROOT_TIP)]
+    mates = []
+    for x, sx, sz in ((-8.6, 1.0, 1.0), (7.75, 0.80, 0.94)):  # the other central incisor, the lateral incisor
+        me = flatten(loft("mate", outline, SEGS))
+        me.transform(Matrix.Translation((x * MM, 0, -CROWN_LEN * (1 - sz) * MM)) @ Matrix.Diagonal((sx, 0.95, sz, 1)))
+        mates.append(me)
+    gum = sc.obj("holder_training_block", rl.gum_ridge("gum", 27.0, 6.4, 13.0, crest), [plain], cols["Environment"])
+    for me in mates + [flatten(loft("self", outline, SEGS, x_off=centerline_x))]:
+        o = sc.scratch_obj(me.copy())
+        sc.boolean(gum, o)
+        sc.drop(o)
+    objs["holder_training_block"] = gum
+    objs["environment_adjacent_teeth"] = sc.obj("environment_adjacent_teeth", sc.join_meshes("adjacent", mates), [plain], cols["Environment"])
 
 
 # ---------------------------------------------------------------- build instruments (origin at the tip, shaft along +Z)
@@ -255,37 +290,51 @@ def ring_list(z_r_pairs):
 
 
 def build_bur(mats, col, loc):
+    """Diamond bur in a high-speed handpiece. The handpiece is a carried child part (visual only): only the bur tip makes contact."""
     rb, rs = BUR_HEAD_D / 2, BUR_SHANK_D / 2
-    prof = [(BUR_LEN, 0.0), (BUR_LEN, rs), (BUR_HEAD_LEN + 0.3, rs), (BUR_HEAD_LEN, rb), (0.9, rb),
-            (0.55, rb * 0.9), (0.25, rb * 0.62), (0.08, 0.3), (0.0, 0.0)]
-    me = loft("instrument_access_bur", ring_list(prof), 24)
-    return add_object("instrument_access_bur", me, mats, col, loc,
-                      mat_index=lambda p: 1 if p.center.z <= (BUR_HEAD_LEN + 0.1) * MM else 0)
+    prof = [(BUR_LEN, 0.0), (BUR_LEN, rs), (BUR_HEAD_LEN + 0.6, rs), (BUR_HEAD_LEN + 0.3, rs * 0.8), (BUR_HEAD_LEN, rs * 0.8), (BUR_HEAD_LEN, rb)] \
+        + [(z, rb) for z in frange(BUR_HEAD_LEN - 0.1, 0.9, 0.1)] + [(0.55, rb * 0.9), (0.25, rb * 0.62), (0.08, 0.3), (0.0, 0.0)]
+    me = loft("instrument_access_bur", ring_list(prof), 40)
+    import random
+    rng = random.Random(3)
+    for v in me.vertices:  # diamond grit
+        if 0.3 * MM < v.co.z < (BUR_HEAD_LEN - 0.05) * MM:
+            k = 1 + rng.uniform(-0.05, 0.03)
+            v.co.x, v.co.y = v.co.x * k, v.co.y * k
+    o = add_object("instrument_access_bur", me, mats, col, loc, mat_index=lambda p: 1 if p.center.z <= (BUR_HEAD_LEN + 0.1) * MM else 0)
+    steel, dark = make_material("mat_handpiece"), sc.material("mat_handpiece_grip", (0.25, 0.27, 0.30), metallic=0.8, roughness=0.5)
+    up = Matrix.Rotation(math.radians(-90), 4, "Y")
+    head = [rl.turned("head", [(10.5, 2.2), (10.8, 3.6), (12.0, 4.5), (20.5, 4.7), (22.0, 4.3), (22.3, 3.6), (23.0, 3.4)], 40)]
+    path = [(0, 3.5, 17.0), (0, 9, 17.6), (0, 17, 20.0), (0, 26, 25.0), (0, 60, 46.0), (0, 90, 64.5)]
+    neck = sc.tube("neck", path, [3.2, 3.0, 3.4, 4.2, 5.6, 6.2], 32, ref=(1, 0, 0))
+    rings = [sc.tube("ring", [tuple(Vector(path[4]).lerp(Vector(path[5]), t)), tuple(Vector(path[4]).lerp(Vector(path[5]), t + 0.03))], [5.95 + 0.6 * t] * 2, 32) for t in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6)]
+    for h in head:
+        h.transform(up)
+    hp = rl.multi("instrument_handpiece", [(head[0], steel), (neck, steel), (sc.join_meshes("rings", rings), dark)], col)
+    hp.parent = o
+    rl.helper("instrument_access_bur_axis", o, (0, 0, 10), col)
+    return o
 
 
 def build_kfile(mats, col, loc):
+    """Twisted square file with a silicone stop and a grooved plastic handle."""
     def r(z):
         return (KFILE_TIP_D + KFILE_TAPER * min(z, KFILE_FLUTE)) / 2
 
-    hr = HANDLE_D / 2
-    top = KFILE_LEN + HANDLE_LEN
-    prof = [(top, 0.0), (top, hr * 0.85), (top - 0.4, hr), (KFILE_LEN + 0.4, hr), (KFILE_LEN, hr * 0.85),
-            (KFILE_LEN, r(KFILE_FLUTE))]
-    flute_rings = [(z, r(z)) for z in frange(KFILE_FLUTE, 0.15, 0.2)]
-    # round shank + handle shell, and a twisted square fluted shell; two closed shells meeting at the 16 mm join (visual)
-    upper = loft("kfile_upper_tmp", ring_list(prof + [(KFILE_FLUTE, r(KFILE_FLUTE)), (KFILE_FLUTE, 0.0)]), 8)
+    hr, top = HANDLE_D / 2, KFILE_LEN + HANDLE_LEN
+    flute_rings = [(z, r(z)) for z in frange(KFILE_FLUTE, 0.15, 0.12)]
     flute = loft("kfile_flute_tmp", ring_list([(KFILE_FLUTE, 0.0)] + flute_rings + [(0.0, 0.0)]),
                  8, square=True, twist=lambda z: 2 * math.pi * z / KFILE_PITCH)
-    me = bpy.data.meshes.new("instrument_kfile_15")
-    bm = bmesh.new()
-    bm.from_mesh(upper)
-    bm.from_mesh(flute)
-    bm.to_mesh(me)
-    bm.free()
-    for tmp in (flute, upper):
-        bpy.data.meshes.remove(tmp)
-    return add_object("instrument_kfile_15", me, mats, col, loc,
-                      mat_index=lambda p: 1 if p.center.z >= (KFILE_LEN - 0.01) * MM else 0)
+    shank = loft("kfile_shank_tmp", ring_list([(KFILE_LEN + 1, 0.0), (KFILE_LEN + 1, r(KFILE_FLUTE)), (KFILE_FLUTE, r(KFILE_FLUTE)), (KFILE_FLUTE, 0.0)]), 16)
+    body = [(KFILE_LEN + 0.6 + k * 0.1, hr * (1.0 if int(k / 4) % 2 else 0.88)) for k in range(int((HANDLE_LEN - 1.2) / 0.1))]
+    handle = loft("kfile_handle_tmp", ring_list([(top, 0.0), (top, hr * 0.7), (top - 0.4, hr * 0.95)] + body[::-1]
+                                                + [(KFILE_LEN + 0.3, hr * 0.8), (KFILE_LEN, hr * 0.5), (KFILE_LEN, 0.0)]), 24)
+    stop = loft("kfile_stop_tmp", ring_list([(19.6, 0.0), (19.6, 1.0), (19.4, 1.25), (18.6, 1.25), (18.4, 1.0), (18.4, 0.0)]), 24)
+    metal = sc.join_meshes("kfile_metal_tmp", [flute, shank])
+    o = rl.multi("instrument_kfile_15", [(metal, mats[0]), (handle, mats[1]), (stop, make_material("mat_silicone_stop"))], col)
+    o.location = loc
+    rl.helper("instrument_kfile_15_axis", o, (0, 0, 10), col)
+    return o
 
 
 def build_gp(mat, col, loc):
@@ -293,8 +342,10 @@ def build_gp(mat, col, loc):
         return (GP_TIP_D + GP_TAPER * z) / 2
 
     prof = [(GP_LEN, 0.0), (GP_LEN, r(GP_LEN) * 0.9)] + [(z, r(z)) for z in frange(GP_LEN - 0.1, 0.1, 0.5)] + [(0.0, 0.0)]
-    me = loft("instrument_gutta_percha_30", ring_list(prof), 16)
-    return add_object("instrument_gutta_percha_30", me, [mat], col, loc)
+    me = loft("instrument_gutta_percha_30", ring_list(prof), 24)
+    o = add_object("instrument_gutta_percha_30", me, [mat], col, loc)
+    rl.helper("instrument_gutta_percha_30_axis", o, (0, 0, 10), col)
+    return o
 
 
 # ---------------------------------------------------------------- scene, export, provenance, previews
@@ -322,39 +373,30 @@ def build_scene():
     tooth_mat = {"tooth_11_enamel": "mat_enamel", "tooth_11_dentin": "mat_dentin",
                  "tooth_11_pulp_chamber": "mat_pulp", "tooth_11_canal": "mat_pulp"}
     objs = {}
-    for name, prof in tooth_profiles().items():
-        objs[name] = add_object(name, loft(name, prof, SEGS, x_off=centerline_x), [mats[tooth_mat[name]]], subs["Anatomy"])
-    objs["holder_training_block"] = build_holder(mats["mat_holder_gum"], subs["Environment"])
-    objs["instrument_access_bur"] = build_bur([mats["mat_steel"], mats["mat_bur_head"]], subs["Instruments"], (14 * MM, 0, 2 * MM))
-    objs["instrument_kfile_15"] = build_kfile([mats["mat_steel"], mats["mat_handle_iso_15"]], subs["Instruments"], (20 * MM, 0, 2 * MM))
-    objs["instrument_gutta_percha_30"] = build_gp(mats["mat_gutta_percha"], subs["Instruments"], (26 * MM, 0, 2 * MM))
+    for name, me in tooth_meshes().items():
+        objs[name] = add_object(name, me, [mats[tooth_mat[name]]], subs["Anatomy"])
+    plain = sc.material("mat_unbaked", (0.8, 0.8, 0.8))
+    build_jaw(objs, subs, plain)
+    objs["instrument_access_bur"] = build_bur([mats["mat_steel"], mats["mat_bur_head"]], subs["Instruments"], (9 * MM, 0, 5 * MM))
+    objs["instrument_kfile_15"] = build_kfile([mats["mat_steel"], mats["mat_handle_iso_15"]], subs["Instruments"], (15 * MM, 0, 5 * MM))
+    objs["instrument_gutta_percha_30"] = build_gp(mats["mat_gutta_percha"], subs["Instruments"], (19 * MM, 0, 5 * MM))
+    objs["instrument_handpiece"] = bpy.data.objects["instrument_handpiece"]
+
+    for n, name, look, px, ao in (("tooth_11_enamel", "incisor_enamel", rl.tooth_look(-CROWN_LEN - 1, 0.0), 1024, 0),
+                                  ("tooth_11_dentin", "incisor_dentin", rl.tooth_look(50.0, 60.0), 1024, 0),
+                                  ("environment_adjacent_teeth", "incisor_neighbours", rl.tooth_look(-CROWN_LEN, 0.0), 1024, 0),
+                                  ("holder_training_block", "incisor_gum", lambda n: rl.gum_look(n, -CROWN_LEN), 2048, 0.25)):
+        rl.crisp(objs[n], 50)
+        rl.bake_look(objs[n], name, look, px, ao=ao)
+    for n, at in (("tooth_11_enamel", (0, -3.0, -5.0)), ("tooth_11_dentin", (0, -2.9, -CROWN_LEN - 0.2)), ("holder_training_block", (-3, -5.5, -16)),
+                  ("environment_adjacent_teeth", (-8.6, -3.0, -5.0))):
+        rl.helper(n + "_label", objs[n], at, subs["Anatomy"] if n.startswith("tooth") else subs["Environment"])
 
     review = "draft, not clinically reviewed"
     for name, o in objs.items():  # doc 07 anatomy metadata (kept in the .blend; the add-on exports without extras)
         o["review_status"] = review
         o["source_ref"] = UNVERIFIED if name.startswith(("instrument", "holder")) else CSV_SRC
     return scene, pkg, objs
-
-
-def export(scene, pkg):
-    sys.path.insert(0, os.path.join(ROOT, "app", "pipeline", "blender"))
-    import surgiflow_export  # our add-on: validation + glb export + export-info.json
-
-    surgiflow_export.register()
-    pkg.surgiflow.is_package = True
-    scene.surgiflow.export_dir = CONTENT
-    scene.surgiflow.max_tris_object = 20_000          # doc 07: instruments 5-20k, hero anatomy 20-60k
-    scene.surgiflow.max_tris_collection = 150_000     # doc 07: headset/tablet scene budget
-    os.makedirs(PKG_DIR, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=BLEND)
-    issues = surgiflow_export.validate_scene(bpy.context)
-    for lvl, msg in issues:
-        print(f"[build] {lvl}: {msg}")
-    if any(lvl == "ERROR" for lvl, _ in issues):
-        raise SystemExit("validation failed")
-    res = bpy.ops.surgiflow.export()
-    if res != {"FINISHED"}:
-        raise SystemExit(f"export failed: {res}")
 
 
 def sourced(value, unit, source=UNVERIFIED):
@@ -366,13 +408,13 @@ def write_provenance(objs):
     prov = {
         "package": PKG_ID,
         "status": "draft, not clinically reviewed",
-        "geometry": "ILLUSTRATIVE procedural geometry (solid of revolution, round cross-section), not CT/micro-CT derived. "
+        "geometry": "ILLUSTRATIVE procedural geometry (lofted tooth, flattened crown and baked textures are visual only), not CT/micro-CT derived. "
                     "Shape functions ported from unity/.../Endo/Scripts/ToothData.cs PatientTooth using the dataset means "
                     "(no random patient). Not for clinical use.",
         "generator": "app/pipeline/blender/assets/build_endo_root_canal.py",
         "units": "metres in the glb (+Y up, glTF); values below in mm",
         "tooth": {
-            "type": "Maxillary central incisor (FDI 11 used as a label; side and labio-lingual shape not modelled)",
+            "type": "Maxillary central incisor (FDI 11 used as a label; side not modelled; labio-lingual shape is visual only)",
             "canalLength": sourced(CANAL_LEN, "mm", CSV_SRC),
             "crownLength": sourced(CROWN_LEN, "mm", CSV_SRC),
             "crownWidthMesioDistal": sourced(CROWN_W, "mm", CSV_SRC),
@@ -385,13 +427,7 @@ def write_provenance(objs):
             "enamelThickness": {"value": "1.0 at incisal edge -> 0.15 at CEJ (linear)", "unit": "mm", "source": PROTO_SRC},
             "rootTipBeyondApex": sourced(0.5, "mm", PROTO_SRC),
         },
-        "holder": {
-            "note": "Non-anatomical training block, not jaw or gingiva geometry",
-            "halfWidth": sourced(BLOCK_HALF_W, "mm", "ToothModel.cs BoneHalfWidth (visual)"),
-            "halfDepth": sourced(BLOCK_HALF_D, "mm", "visual choice"),
-            "topBelowIncisal": sourced(BLOCK_TOP, "mm", "ToothModel.cs bone crest = crown length + 1.5 (visual)"),
-            "bottomBelowIncisal": sourced(BLOCK_BOTTOM, "mm", "ToothModel.cs BoneBelowApex = apex + 2.4 (visual)"),
-        },
+        "holder": {"note": "Gum ridge with sockets and two neighbouring teeth: visual only, non-anatomical, every dimension unverified"},
         "instruments": {
             "instrument_access_bur": {
                 "origin": "tip", "axis": "+Z Blender / +Y glTF from tip to shank",
@@ -427,78 +463,18 @@ def write_provenance(objs):
     print("[build] triangles:", json.dumps(prov["triangles"]))
 
 
-def render_previews(scene, objs):
-    os.makedirs(IMG_DIR, exist_ok=True)
-    try:
-        scene.render.engine = "BLENDER_EEVEE"
-    except TypeError:
-        scene.render.engine = "BLENDER_EEVEE_NEXT"
-    scene.render.resolution_x, scene.render.resolution_y = 1280, 800
-    scene.render.film_transparent = False
-    world = bpy.data.worlds.new("preview_world")
-    world.color = (0.18, 0.19, 0.21)
-    scene.world = world
-    scene.view_settings.view_transform = "Standard"
-
-    def light(name, loc, energy):
-        ld = bpy.data.lights.new(name, "AREA")
-        ld.energy, ld.size = energy, 0.05
-        lo = bpy.data.objects.new(name, ld)
-        lo.location = loc
-        scene.collection.objects.link(lo)
-        aim(lo, (0, 0, -0.011))
-
-    def aim(o, target):
-        from mathutils import Vector
-        d = Vector(target) - o.location
-        o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
-
-    light("key", (0.06, -0.08, 0.06), 0.12)
-    light("fill", (-0.08, -0.04, 0.02), 0.05)
-    light("rim", (0.0, 0.08, 0.05), 0.06)
-    cam_data = bpy.data.cameras.new("preview_cam")
-    cam_data.clip_start, cam_data.lens = 0.001, 60
-    cam = bpy.data.objects.new("preview_cam", cam_data)
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-
-    def shot(fname, loc, target, hide=(), cut=False):
-        for n, o in objs.items():
-            o.hide_render = n in hide
-        cutter = None
-        if cut:  # sectioned teaching view: boolean-cut a copy of the scene's front half (render only, after export)
-            cutter = bpy.data.objects.new("section_cutter", bpy.data.meshes.new("section_cutter"))
-            bm = bmesh.new()
-            bmesh.ops.create_cube(bm, size=0.1)
-            bmesh.ops.translate(bm, verts=bm.verts, vec=(0, -0.05, 0))
-            bm.to_mesh(cutter.data)
-            bm.free()
-            scene.collection.objects.link(cutter)
-            cutter.hide_render = True
-            for n in ("tooth_11_enamel", "tooth_11_dentin", "tooth_11_pulp_chamber", "tooth_11_canal"):
-                mod = objs[n].modifiers.new("section", "BOOLEAN")
-                mod.operation, mod.object, mod.solver = "DIFFERENCE", cutter, "EXACT"
-        cam.location = loc
-        aim(cam, target)
-        scene.render.filepath = os.path.join(IMG_DIR, fname)
-        bpy.ops.render.render(write_still=True)
-        if cut:
-            for n in ("tooth_11_enamel", "tooth_11_dentin", "tooth_11_pulp_chamber", "tooth_11_canal"):
-                objs[n].modifiers.remove(objs[n].modifiers["section"])
-            bpy.data.objects.remove(cutter)
-
-    shot("endo_root_canal_overview.png", (0.075, -0.14, 0.055), (0.013, 0, 0.008))
-    shot("endo_root_canal_section.png", (0.0, -0.085, -0.011), (0.0, 0, -0.011),
-         hide=("instrument_access_bur", "instrument_kfile_15", "instrument_gutta_percha_30", "holder_training_block"), cut=True)
-    shot("endo_instruments.png", (0.02, -0.11, 0.03), (0.02, 0, 0.019),
-         hide=("tooth_11_enamel", "tooth_11_dentin", "tooth_11_pulp_chamber", "tooth_11_canal", "holder_training_block"))
-
-
 def main():
     scene, pkg, objs = build_scene()
-    export(scene, pkg)
+    sc.export(scene, pkg, PKG_ID, BLEND)
     write_provenance(objs)
-    render_previews(scene, objs)
+    tools = ("instrument_access_bur", "instrument_handpiece", "instrument_kfile_15", "instrument_gutta_percha_30")
+    tooth = ("tooth_11_enamel", "tooth_11_dentin", "tooth_11_pulp_chamber", "tooth_11_canal")
+    jaw = ("holder_training_block", "environment_adjacent_teeth")
+    sc.render_previews(scene, objs, [
+        ("root_canal_overview.png", (-22, -62, 24), (4, 0, -5), (), (), 0),
+        ("root_canal_section.png", (0, -85, -11), (0, 0, -11), tools + jaw, tooth, 0),
+        ("instruments.png", (14, -95, 30), (14, 0, 22), tooth + jaw, (), 0),
+    ], "endo", env=rl.studio_env())
     print("[build] done")
 
 
