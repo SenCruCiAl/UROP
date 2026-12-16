@@ -1,0 +1,57 @@
+# Render Blueprint for the SurgiFlow backend (FastAPI API + Celery worker, Postgres, Redis).
+# Deploy: Render dashboard > New > Blueprint > pick this repo. Then, in the surgiflow-api service:
+#   - Secret Files: add manifest_signing_key.pem (the Ed25519 private key whose public half is
+#     Code/app-core/config/package-signing-public.pem, or every package install in the desktop app is refused).
+#   - Environment: fill the sync:false values (seed accounts, and the Vercel URL in SF_CORS_ORIGINS once it exists).
+services:
+  - type: web
+    name: surgiflow-api
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid instance
+    dockerfilePath: ./Code/backend/Dockerfile
+    dockerContext: ./Code
+    dockerCommand: sh scripts/render-start.sh
+    healthCheckPath: /readyz
+    disk:
+      name: packagedata
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: SF_ENVIRONMENT
+        value: dev           # prototype: lets scripts.seed_dev create the demo accounts; set "production" once real users exist
+      - key: SF_JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase: { name: surgiflow-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: surgiflow-redis, property: connectionString }
+      - key: SF_SIGNING_KEY_PATH
+        value: /etc/secrets/manifest_signing_key.pem
+      - key: SF_OBJECT_STORE_DIR
+        value: /data/objects
+      - key: SF_STAGING_DIR
+        value: /data/staging
+      - key: SF_CORS_ORIGINS
+        value: '["app://surgiflow"]'   # add the Vercel origin here when the web UI is deployed
+      - key: SF_SEED_ORG
+        value: Demo Organisation
+      - key: SF_SEED_ADMIN_EMAIL
+        sync: false
+      - key: SF_SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SF_SEED_TRAINEE_EMAIL
+        sync: false
+      - key: SF_SEED_TRAINEE_PASSWORD
+        sync: false
+
+  - type: keyvalue
+    name: surgiflow-redis
+    plan: free
+    maxmemoryPolicy: noeviction   # Celery broker: never drop queued tasks
+    ipAllowList: []               # internal network only
+
+databases:
+  - name: surgiflow-db
+    plan: free
+    databaseName: surgiflow
+    user: surgiflow
