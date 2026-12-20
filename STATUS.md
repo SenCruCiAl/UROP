@@ -14,7 +14,7 @@ SurgiFlow: realistic surgical training simulations built in Blender and Unity, d
 - 2026-12-16: technology stack report written for the university (local file only, not in Git)
 - 2026-12-16: local backend switched to production mode; Windows installer built for the mentor (`Code/app-core/release/`)
 - 2026-12-16: built app tested over the public address (Tailscale Funnel): trainee sign-in, install and session worked
-- 2026-12-16: IEEE paper written (Word and PDF, 12 pages, 71 checked references) in `Literature & Research/paper/`; affiliation still to fill in
+- 2026-12-16: IEEE paper written (Word and PDF, 12 pages, 71 checked references) kept on this PC only, not in Git; affiliation still to fill in
 - 2026-12-16: start-up limit raised from 10 s to 60 s after both starts failed on Aneek's PC; installer rebuilt as 0.1.1
 - 2026-12-20: free hosting prepared (Neon + Render, no Redis, worker or disk); rehearsed locally end to end; guide in `Project Info/ONLINE_SETUP.md`
 - 2026-12-20: simulations made easier to use: tool tray at the side, steps left, how-to right, boxed part names, Comic Sans; runtime rebuilt
