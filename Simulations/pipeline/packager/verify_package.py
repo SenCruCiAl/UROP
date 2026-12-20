@@ -59,7 +59,10 @@ def check_signature(pkg_dir: Path, public_key_pem: bytes) -> tuple[bool | None, 
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
     except ImportError:
         return None, "signature NOT checked: the 'cryptography' package is not installed"
-    key = load_pem_public_key(public_key_pem)
+    try:
+        key = load_pem_public_key(public_key_pem)
+    except ValueError:
+        return False, "public key is not readable PEM"
     if not isinstance(key, Ed25519PublicKey):
         return False, "public key is not Ed25519"
     try:

@@ -23,6 +23,15 @@ describe('production build', () => {
     expect(api).toBe(httpApi);
   });
 
+  it('uses the mock API only when the public demo site is opted in', async () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_DEMO_SITE', 'true');
+    const { api, IS_MOCK } = await import('./api');
+    const { mockApi } = await import('./mockApi');
+    expect(IS_MOCK).toBe(true);
+    expect(api).toBe(mockApi);
+  });
+
   it('ignores ?mockBridge=sim', async () => {
     vi.stubEnv('DEV', false);
     window.history.replaceState(null, '', '/?mockBridge=sim');
