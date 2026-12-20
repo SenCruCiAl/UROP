@@ -112,7 +112,9 @@ def create_app() -> FastAPI:
     async def readyz(db: DbDep):
         if app.state.shutting_down:
             return JSONResponse({"status": "not_ready", "reason": "shutting_down"}, 503)
-        checks = {"db": await _check(_db_ping, db), "redis": await _check(_redis_ping)}
+        checks = {"db": await _check(_db_ping, db)}
+        if get_settings().redis_url:
+            checks["redis"] = await _check(_redis_ping)
         if all(v == "ok" for v in checks.values()):
             return {"status": "ready"}
         return JSONResponse({"status": "not_ready", "checks": checks}, 503)

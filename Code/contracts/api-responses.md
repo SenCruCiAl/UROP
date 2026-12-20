@@ -96,7 +96,7 @@ interface AuditOut {
   id: number; at: string; actorId: string | null; action: string;
   targetType: string | null; targetId: string | null; ip: string | null; details: Record<string, unknown>;
 }
-// GET /admin/system (never errors; each check reports)
+// GET /admin/system (never errors; each check reports; redis and workers are absent on a server without Redis)
 interface SystemOut {
   database: Check; redis: Check;
   workers: Check & { workers?: string[] };   // celery worker names when ok

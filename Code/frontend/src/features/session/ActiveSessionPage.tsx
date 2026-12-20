@@ -195,6 +195,10 @@ function Running({ session }: { session: SessionDetail }) {
                 </Button>
               </div>
             </Card>
+          ) : phase === 'connecting' || phase === 'loading' ? (
+            <EmptyState icon={MonitorPlay} title="Starting the simulation">
+              <p>It opens in its own window. The first start on a computer can take up to a minute.</p>
+            </EmptyState>
           ) : (
             <EmptyState icon={MonitorPlay} title="Simulation running in the runtime window">
               <p>Use the session bar above to pause or end. Notifications are paused until the session ends.</p>

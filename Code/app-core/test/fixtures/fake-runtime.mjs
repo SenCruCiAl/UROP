@@ -5,6 +5,7 @@
 //   hang         heartbeats a few times, then stops heartbeating but stays alive
 //   interactive  heartbeats until told: pause -> state paused, resume -> state running, terminate -> ended{aborted}
 //   stubborn     like interactive but ignores terminate (to test kill after grace)
+//   slowload     silent for 700 ms after welcome, then like complete
 //   badtoken     sends hello with a wrong token
 import net from 'node:net';
 
@@ -36,10 +37,11 @@ sock.on('data', async (d) => {
 
 async function onFrame(f) {
   if (f.type === 'welcome') {
+    if (mode === 'slowload') await sleep(700);
     startHb();
     send('ready', { simulationId: f.simulation.id, version: f.simulation.version });
     send('state', { phase: 'running', elapsedMs: 0 });
-    if (mode === 'complete') {
+    if (mode === 'complete' || mode === 'slowload') {
       send('event', { t: 10, name: 'step.done', data: { step: 1 } });
       send('checkpoint', { state: { step: 1 } });
       await sleep(30);

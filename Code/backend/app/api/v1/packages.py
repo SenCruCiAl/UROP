@@ -8,7 +8,7 @@ from app.api.v1.simulations import visible_versions
 from app.core.deps import CurrentUser, DbDep, SettingsDep
 from app.core.http_range import RangeNotSatisfiable, parse_range
 from app.db.models import PackageObject, Simulation, SimulationVersion, User
-from app.services.packages import object_path
+from app.services.packages import object_path, restore_object
 
 router = APIRouter(prefix="/packages", tags=["packages"])
 _SHA_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -56,7 +56,7 @@ def get_object(sha256: str, user: CurrentUser, db: DbDep, settings: SettingsDep,
     ).first()
     path = object_path(settings, sha256)
     # Same 404 for "no access" and "missing" so object existence is not disclosed across orgs.
-    if allowed is None or not path.is_file():
+    if allowed is None or not (path.is_file() or restore_object(db, settings, sha256)):
         raise HTTPException(404, "object not found")
 
     size = path.stat().st_size

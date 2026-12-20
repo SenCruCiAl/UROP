@@ -36,7 +36,7 @@ class RedisRateLimiter:
 
 
 class MemoryRateLimiter:
-    """Single-process limiter for tests and local dev without Redis."""
+    """Single-process limiter for tests and for a server without Redis (counts reset when it restarts)."""
 
     def __init__(self):
         self._lock = threading.Lock()
@@ -61,5 +61,10 @@ def get_redis() -> redis.Redis:
     return redis.Redis.from_url(get_settings().redis_url, socket_timeout=2, socket_connect_timeout=2)
 
 
+@lru_cache
+def _memory_limiter() -> MemoryRateLimiter:
+    return MemoryRateLimiter()
+
+
 def get_rate_limiter() -> RateLimiter:
-    return RedisRateLimiter(get_redis())
+    return RedisRateLimiter(get_redis()) if get_settings().redis_url else _memory_limiter()

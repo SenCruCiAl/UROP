@@ -18,15 +18,16 @@ export class RuntimeLauncher extends EventEmitter {
    * @param {string} o.dataDir where checkpoints are persisted
    * @param {string} [o.packageRoot] absolute package cache root, passed as -sf-package-root so Unity refuses a packageDir outside it
    * @param {object} [o.settings] {quality, locale, reducedMotion} passed in welcome
+   * @param {number} [o.startupTimeoutMs] limit for the hello, and for silence while loading: a cold first start on a slow PC takes well over 10 s
    */
   constructor({
     runtimePath, runtimeArgs = [], dataDir, packageRoot, settings = { quality: 'high', locale: 'en', reducedMotion: false },
-    heartbeatTimeoutMs = 5000, helloTimeoutMs = 10_000, terminateGraceMs = 5000, spawn = nodeSpawn,
+    heartbeatTimeoutMs = 5000, startupTimeoutMs = 60_000, terminateGraceMs = 5000, spawn = nodeSpawn,
   }) {
     super();
     if (!runtimePath) throw new Error('runtimePath required');
     if (!dataDir) throw new Error('dataDir required');
-    Object.assign(this, { runtimePath, runtimeArgs, dataDir, packageRoot, settings, heartbeatTimeoutMs, helloTimeoutMs, terminateGraceMs, spawnFn: spawn });
+    Object.assign(this, { runtimePath, runtimeArgs, dataDir, packageRoot, settings, heartbeatTimeoutMs, startupTimeoutMs, terminateGraceMs, spawnFn: spawn });
     this.active = null;
   }
 
@@ -62,11 +63,11 @@ export class RuntimeLauncher extends EventEmitter {
       if (resumeFrom == null) throw new Error('no checkpoint to resume from');
     }
 
-    const s = { sessionId, simulation, resumeFrom, ended: false, crashed: false, terminating: null, conn: null, child: null, hbTimer: null, server: null, finished: false, checkpointWrite: Promise.resolve() };
+    const s = { sessionId, simulation, resumeFrom, ended: false, crashed: false, terminating: null, conn: null, running: false, child: null, hbTimer: null, server: null, finished: false, checkpointWrite: Promise.resolve() };
     this.active = s;
     try {
       const token = newToken();
-      s.server = await createIpcServer({ token, helloTimeoutMs: this.helloTimeoutMs });
+      s.server = await createIpcServer({ token });
       // A refused peer (bad token, wrong first frame) only loses its own socket: any local process can connect,
       // so it must not be able to end the session. The launch fails only if no valid hello arrives in time.
       s.server.on('rejected', () => {});
@@ -75,7 +76,7 @@ export class RuntimeLauncher extends EventEmitter {
         s.handshakeReported = true;
         this._emit({ type: 'error', code: 'handshake_failed', message: 'runtime did not complete the handshake in time' });
         this._kill(s);
-      }, this.helloTimeoutMs);
+      }, this.startupTimeoutMs);
       s.server.on('connection', (conn, hello) => this._onConnection(s, conn, hello));
 
       const args = [...this.runtimeArgs, '-sf-ipc-port', String(s.server.port)];
@@ -125,7 +126,7 @@ export class RuntimeLauncher extends EventEmitter {
       if (s.ended || s.finished) return;
       s.crashed = true; // heartbeat loss counts as a crash even if the process is still alive
       this._kill(s);
-    }, this.heartbeatTimeoutMs);
+    }, s.running ? this.heartbeatTimeoutMs : this.startupTimeoutMs); // loading blocks Unity's main thread, which sends the heartbeats
   }
 
   _onFrame(s, f) {
@@ -133,6 +134,7 @@ export class RuntimeLauncher extends EventEmitter {
       case 'heartbeat': this._armHeartbeat(s); break;
       case 'ready': break;
       case 'state':
+        if (f.phase === 'running' && !s.running) { s.running = true; this._armHeartbeat(s); }
         this._emit({ type: 'state', phase: f.phase, elapsedMs: f.elapsedMs });
         break;
       case 'event':

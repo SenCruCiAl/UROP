@@ -17,7 +17,7 @@ from app import manifest_rules as mr
 from app.core.audit import audit
 from app.core.config import Settings
 from app.core.security import sign_manifest
-from app.db.models import PackageObject, Simulation, SimulationVersion
+from app.db.models import ObjectBlob, PackageObject, Simulation, SimulationVersion
 
 log = logging.getLogger(__name__)
 
@@ -28,6 +28,23 @@ class IngestError(Exception):
 
 def object_path(settings: Settings, sha256: str) -> Path:
     return settings.object_store_dir / sha256
+
+
+def restore_object(db: Session, settings: Settings, sha256: str) -> bool:
+    """Copy a file kept in the database (ObjectBlob) to the object store; False if it is not there."""
+    blob = db.get(ObjectBlob, sha256)
+    if blob is None:
+        return False
+    settings.object_store_dir.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=settings.object_store_dir, prefix=".restore-")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(blob.data)
+        os.replace(tmp, object_path(settings, sha256))  # atomic: a parallel download never sees half a file
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+    return True
 
 
 def _store_member(settings: Settings, zf: zipfile.ZipFile, info: zipfile.ZipInfo, listed: dict) -> None:

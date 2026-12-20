@@ -177,3 +177,36 @@ describe('httpApi maps admin, session-review and resume shapes', () => {
     expect(levelLabel('advanced')).toBe('Advanced');
   });
 });
+
+describe('sign-in while the free server is asleep', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('keeps trying until the server wakes, but not after a wrong password', async () => {
+    vi.useFakeTimers();
+    const replies: (() => Response)[] = [
+      () => { throw new TypeError('network'); },
+      () => new Response('waking', { status: 503 }),
+      () => new Response(JSON.stringify({ detail: 'invalid credentials' }), { status: 401 }),
+    ];
+    const fetchMock = vi.fn(async () => replies.shift()!());
+    vi.stubGlobal('fetch', fetchMock);
+    const { httpApi } = await import('./httpApi');
+    const result = expect(httpApi.login('a@example.test', 'pw')).rejects.toMatchObject({ status: 401 });
+    await vi.advanceTimersByTimeAsync(10_000);
+    await result;
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('gives up after 90 seconds', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('network'); }));
+    const { httpApi } = await import('./httpApi');
+    const result = expect(httpApi.login('a@example.test', 'pw')).rejects.toMatchObject({ status: 0 });
+    await vi.advanceTimersByTimeAsync(100_000);
+    await result;
+  });
+});

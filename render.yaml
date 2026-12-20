@@ -1,0 +1,25 @@
+# Render Blueprint: the SurgiFlow API on the free plan. The database is on Neon; accounts and simulations are put there
+# from a PC with "Code/Publish Online.cmd", so this server needs no disk, Redis, worker or signing key.
+# Steps: Project Info/ONLINE_SETUP.md
+services:
+  - type: web
+    name: surgiflow-api
+    runtime: docker
+    plan: free
+    region: singapore            # same region as the Neon database
+    dockerfilePath: ./Code/backend/Dockerfile
+    dockerContext: ./Code
+    healthCheckPath: /healthz    # not /readyz: that would keep the free database awake and use up its hours
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: SF_ENVIRONMENT
+        value: production
+      - key: SF_DATABASE_URL     # asked for once when the Blueprint is created
+        sync: false
+      - key: SF_REDIS_URL
+        value: ""
+      - key: SF_JWT_SECRET
+        generateValue: true
+      - key: SF_CORS_ORIGINS
+        value: '["app://surgiflow"]'

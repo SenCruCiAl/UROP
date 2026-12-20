@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -128,6 +129,14 @@ class PackageObject(Base):
     sha256: Mapped[str] = mapped_column(String(64), index=True)
     size: Mapped[int] = mapped_column(BigInteger)
     kind: Mapped[str] = mapped_column(String(20))
+
+
+class ObjectBlob(Base):
+    """Package file contents, for a host without a permanent disk. Written by scripts.publish_cloud; the API copies
+    a file to its object store on first use."""
+    __tablename__ = "object_blobs"
+    sha256: Mapped[str] = mapped_column(String(64), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 SESSION_STATUSES = ("created", "in_progress", "completed", "interrupted", "aborted")

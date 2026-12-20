@@ -134,7 +134,8 @@ const toUser = (u: BeUser): User => ({ id: u.id, name: u.displayName, email: u.e
 const SYSTEM: [SystemComponent['id'], 'database' | 'redis' | 'workers', string][] = [['db', 'database', 'Database'], ['redis', 'redis', 'Redis'], ['workers', 'workers', 'Background workers']];
 const toSystem = (x: Record<string, BeCheck>): SystemStatus => ({
   checkedAt: new Date().toISOString(),
-  components: SYSTEM.map(([id, key, label]) => {
+  // a server without Redis and workers does not list them
+  components: SYSTEM.filter(([, key]) => key in x).map(([id, key, label]) => {
     const c = x[key];
     return { id, label, status: c?.ok ? 'ok' : 'down', detail: c?.ok ? (c.workers?.length ? `Responding: ${c.workers.join(', ')}` : 'Responding') : `Not responding${c?.error ? ` (${c.error})` : ''}` };
   }),
@@ -167,9 +168,22 @@ const qs = (params: Record<string, string | undefined>) => {
   return s ? `?${s}` : '';
 };
 
+// Free hosting puts an unused server to sleep; waking it takes about a minute.
+const asleep = (e: unknown) => e instanceof ApiError && [0, 502, 503, 504].includes(e.status);
+
 export const httpApi: Api = {
   async login(email, password) {
-    const tokens = await request<Tokens>('POST', '/auth/login', { email, password }, false);
+    const signIn = () => request<Tokens>('POST', '/auth/login', { email, password }, false);
+    const giveUpAt = Date.now() + 90_000;
+    let tokens: Tokens | undefined;
+    while (!tokens) {
+      try {
+        tokens = await signIn();
+      } catch (e) {
+        if (!asleep(e) || !navigator.onLine || Date.now() > giveUpAt) throw e;
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+    }
     setTokens(tokens);
     return toMe(await request<BeMe>('GET', '/me'));
   },

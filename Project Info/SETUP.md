@@ -135,7 +135,7 @@ W / S to push in and pull out. The Tools panel lists the steps and the mistakes 
 | Next time | Double-click `SurgiFlow Desktop App.cmd` (it starts Docker Desktop and the backend if needed) |
 | Stop the backend | `cd Code\backend; docker compose stop` |
 | Reset all backend data | `cd Code\backend; docker compose down -v`, then repeat steps 4 and 5 |
-| "Start" fails once with a handshake timeout | Click Start again; Unity's first cold start can take over 10 s |
+| "Start" fails with a handshake timeout | Unity did not start within 60 s: click Start again; if it repeats, check `Player.log` in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\SurgiFlowDST` |
 | Install refused / signature error | The public key from step 3 is missing or the backend started before the key existed: redo step 3, run `cd Code\backend; docker compose up -d --force-recreate`, then step 5 |
 | Login fails | Check `SF_SEED_ADMIN_*` in `Code\backend\.env`, then `cd Code\backend; docker compose up -d --force-recreate; docker compose exec api python -m scripts.seed_dev` |
 | Just browse the UI (Node only) | `cd Code\frontend; npm install; npm run dev -- --mode mock`, open http://localhost:5173 (sample data; cannot launch simulations) |
