@@ -50,5 +50,7 @@ export interface Api {
 }
 
 // The mock (any password, demo admin accounts) exists only in dev/test builds; production always talks to the backend.
-export const IS_MOCK = import.meta.env.DEV && import.meta.env.VITE_API_MODE !== 'http';
+// Exception: a public showcase build opts in explicitly with VITE_DEMO_SITE=true (fictional data only, no backend).
+export const IS_DEMO_SITE = import.meta.env.VITE_DEMO_SITE === 'true';
+export const IS_MOCK = (import.meta.env.DEV && import.meta.env.VITE_API_MODE !== 'http') || IS_DEMO_SITE;
 export const api: Api = IS_MOCK ? mockApi : httpApi;
