@@ -66,7 +66,7 @@
           "goal": { "type": "string" },
           "instruments": { "type": "array", "items": { "$ref": "#/$defs/id" } },
           "completeOn": {
-            "description": "'manual' = trainee confirms; otherwise the named interaction event (emitted by interaction code) ends the step",
+            "description": "'manual' = trainee confirms; otherwise the named interaction event (emitted by interaction code) ends the step, unless it came from an instrument the step does not list",
             "oneOf": [
               { "const": "manual" },
               { "type": "object", "required": ["event"], "additionalProperties": false, "properties": { "event": { "$ref": "#/$defs/id" } } }
