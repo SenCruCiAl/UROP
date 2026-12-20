@@ -9,4 +9,6 @@ EditorBuildSettings:
     path: Assets/Scenes/EndoSim.unity
     guid: 0004ae8f198a9a14394206ae02a00b9e
   m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 2866e667cfbe8454d83fdeb3d63d0741, type: 2}
+    UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 53899102350ab8848a47945d5e442d9e, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: c9c2cf5c1c2f4b146a469e902de6e100, type: 2}

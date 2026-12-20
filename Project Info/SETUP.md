@@ -125,8 +125,8 @@ cmd /c "Code\SurgiFlow Desktop App.cmd"
 ```
 
 Log in with the admin email and password from step 4. Open **Simulations**, pick one, click **Install**, then
-**Start**. The Unity window opens: click a tool (or press its number), drag it onto the green marker, and use
-W / S to push in and pull out. The Tools panel lists the steps and the mistakes to avoid.
+**Start**. The Unity window opens with the steps on the left and "How to use" on the right. Click a tool in the tray,
+click on the blue TARGET to set it down, then hold W to push in or S to pull out.
 
 ## Everyday use and troubleshooting
 

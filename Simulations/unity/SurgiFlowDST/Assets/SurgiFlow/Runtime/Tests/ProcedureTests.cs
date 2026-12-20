@@ -116,6 +116,15 @@ namespace SurgiFlow.Runtime.Tests
         }
 
         [Test]
+        public void WrongInstrumentIsRecordedButDoesNotCompleteTheStep()
+        {
+            _engine.Tick(0.5);
+            Assert.IsTrue(_engine.Report("zone_a_entered", "{\"instrument\":\"tool-9\"}"));
+            Assert.AreEqual("s1", _engine.CurrentStep.Id);
+            Assert.AreEqual("zone_a_entered", _events[_events.Count - 1].name);
+        }
+
+        [Test]
         public void ErrorEventsAreRecordedWithoutAdvancing()
         {
             _engine.Tick(0.5);

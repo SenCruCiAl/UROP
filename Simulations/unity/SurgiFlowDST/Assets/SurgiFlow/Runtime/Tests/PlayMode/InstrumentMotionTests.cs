@@ -22,6 +22,7 @@ namespace SurgiFlow.Runtime.Tests
         readonly List<string> _events = new List<string>();
         GameObject _session, _cam;
         Transform _content;
+        DataDrivenProcedureModule _module;
         Keyboard _kb;
         Mouse _mouse;
         InputSettings.BackgroundBehavior _background;
@@ -57,7 +58,7 @@ namespace SurgiFlow.Runtime.Tests
             var load = new GltfContentLoader().LoadAsync(Path.Combine(dir, id + ".glb"), _content);
             while (!load.IsCompleted) yield return null;
             Assert.IsNull(load.Exception);
-            var module = new DataDrivenProcedureModule(ProcedureDefinition.Parse(File.ReadAllText(Path.Combine(dir, "procedure.json"))), load.Result.transform);
+            var module = _module = new DataDrivenProcedureModule(ProcedureDefinition.Parse(File.ReadAllText(Path.Combine(dir, "procedure.json"))), load.Result.transform);
             _events.Clear();
             module.EventEmitted += (n, _) => _events.Add(n);
             composition.Use(module);
@@ -99,6 +100,7 @@ namespace SurgiFlow.Runtime.Tests
         public IEnumerator CurvedNeedle_RollsFromEntryThroughWoundToExit()
         {
             yield return Load("skin.laceration-suturing");
+            yield return Hold(Key.Digit1, 0f, () => true); // pick it up from the tray
             var needle = Node("instrument_suture_needle_3_8");
             var rest = needle.localRotation;
             for (int bite = 1; bite <= 4; bite++)
@@ -122,6 +124,9 @@ namespace SurgiFlow.Runtime.Tests
         {
             yield return Load("vasc.iv-cannulation-forearm");
             var needle = Node("instrument_iv_needle_20g");
+            Vector3 start = needle.position;
+            yield return Hold(Key.Digit1, 0f, () => true); // pick it up from the tray
+            needle.position = start;
             needle.position += Vector3.down * 0.0053f; // the model starts with the tip 6 mm above the vein's entry site
             yield return new WaitForFixedUpdate();
             yield return Hold(Key.W, 20f, () => Count("vein_entered") > 0);
@@ -138,6 +143,40 @@ namespace SurgiFlow.Runtime.Tests
             Assert.Greater(moved.magnitude, 0.002f);
             Vector3 shaft = -(Node("instrument_iv_catheter_20g_axis").position - catheter.position).normalized;
             Assert.Greater(Vector3.Dot(moved.normalized, shaft), 0.9999f, "advances along the shaft, toward the tip");
+
+            yield return Hold(Key.Digit1, 0f, () => true); // the needle goes back to the tray, the catheter stays in the vein
+            Assert.IsFalse(needle.GetComponent<Renderer>().enabled, "needle is away");
+            Assert.IsTrue(catheter.GetComponent<Renderer>().enabled, "catheter stays");
+        }
+
+        static readonly string[] Packages =
+        {
+            "vasc.iv-cannulation-forearm", "skin.laceration-suturing", "neuro.lumbar-puncture",
+            "gi.lap-cholecystectomy", "endo.mandibular-molar-rct", "endo.root-canal-access",
+        };
+
+        /// <summary>A trainee who follows the panel (pick the named tool, set it down on the target, hold W) finishes every
+        /// package without a recorded mistake.</summary>
+        [UnityTest]
+        public IEnumerator FollowingTheSteps_CompletesWithoutMistakes([ValueSource(nameof(Packages))] string id)
+        {
+            yield return Load(id);
+            var driver = _session.GetComponent<DesktopRigidInteraction>();
+            var def = _module.Definition;
+            foreach (var r in def.Instruments) // nothing lies on the organ at the start
+                if (_module.IsMainTool(r.Id)) Assert.IsFalse(Node(r.TipNode ?? r.Node).GetComponent<Renderer>().enabled, r.Id + " starts in the tray");
+            string held = null;
+            while (!_module.IsComplete)
+            {
+                var step = def.Steps[_module.StepIndex];
+                if (step.CompleteEvent == null) { _module.ConfirmStep(); continue; }
+                if (held != step.Instruments[0]) { driver.TogglePick(held = step.Instruments[0]); yield return null; }
+                int at = _module.StepIndex;
+                if (!_module.ToolIsInPlace) { driver.SetDownOnTarget(); for (int i = 0; i < 3; i++) yield return new WaitForFixedUpdate(); Assert.AreEqual(at, _module.StepIndex, step.Id + ": setting the tool down must not complete the step"); }
+                yield return Hold(Key.W, 25f, () => _module.StepIndex != at);
+                Assert.AreNotEqual(at, _module.StepIndex, $"step '{step.Id}' not completed; events: {string.Join(", ", _events)}");
+            }
+            Assert.AreEqual(0, Count("error_event"), string.Join(", ", _events));
         }
     }
 }

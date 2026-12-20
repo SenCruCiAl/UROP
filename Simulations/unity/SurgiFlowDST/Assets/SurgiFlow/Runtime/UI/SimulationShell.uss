@@ -1,7 +1,6 @@
 @import url("tokens.uss");
 
-/* Zone sizes: context bar 48px + session bar 56px; panel 300px when open.
-   At 1920x1080 the viewport is ~90% with no panel open and ~76% with one open. */
+/* Zone sizes at 1920x1080: context bar 48px, session bar 56px, steps 350px, tools 170px, right panel 300px. */
 
 .sf-root {
     flex-grow: 1;
@@ -43,6 +42,7 @@
     flex-direction: row;
     align-items: center;
     height: 48px;
+    flex-shrink: 0;
     padding-top: 0; padding-right: var(--sf-space-2); padding-bottom: 0; padding-left: var(--sf-space-2);
     background-color: var(--sf-surface);
     border-bottom-width: 1px;
@@ -52,11 +52,12 @@
 .sf-ctx-btn--active { background-color: var(--sf-info-bg); border-color: var(--sf-primary); color: var(--sf-primary); }
 
 /* ---------- zone 1: viewport + contextual panel ---------- */
-.sf-middle { flex-grow: 1; flex-direction: row; }
+.sf-middle { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; flex-direction: row; }
 .sf-viewport { flex-grow: 1; background-color: rgba(0, 0, 0, 0); }
 
 .sf-panel {
     width: 300px;
+    flex-shrink: 0;
     background-color: var(--sf-surface);
     border-left-width: 1px;
     border-color: var(--sf-border);
@@ -67,6 +68,80 @@
 }
 .sf-panel__title { font-size: var(--sf-font-lg); -unity-font-style: bold; margin-bottom: var(--sf-space-3); }
 .sf-panel__body { flex-grow: 1; }
+/* Quiet scrollbars instead of the default bright ones. */
+.sf-panel__body .unity-scroller--vertical { width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.sf-panel__body .unity-scroller__low-button, .sf-panel__body .unity-scroller__high-button { display: none; }
+.sf-panel__body .unity-scroller--vertical > .unity-scroller__slider { width: 10px; margin-top: 0; margin-bottom: 0; }
+.sf-panel__body .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.sf-panel__body .unity-base-slider__dragger { width: 8px; left: 1px; background-color: var(--sf-border); border-width: 0; border-radius: 4px; }
+.sf-panel__body .unity-scroll-view__content-viewport { margin-right: 4px; }
+.sf-panel--left { width: 350px; border-left-width: 0; border-right-width: 1px; }
+.sf-text { white-space: normal; font-size: 16px; margin-bottom: 4px; }
+
+/* ---------- steps ---------- */
+.sf-step {
+    padding-top: 8px; padding-right: 10px; padding-bottom: 8px; padding-left: 10px;
+    margin-bottom: 8px;
+    border-width: 2px;
+    border-color: var(--sf-border);
+    border-radius: var(--sf-radius-md);
+}
+.sf-step--done { color: var(--sf-text-muted); border-color: rgba(0, 0, 0, 0); padding-top: 0; padding-bottom: 0; }
+.sf-step--now { background-color: var(--sf-info-bg); border-color: var(--sf-primary); }
+.sf-step__count { color: var(--sf-text-muted); margin-bottom: 10px; }
+.sf-step__number { -unity-font-style: bold; color: var(--sf-primary); margin-bottom: 0; }
+.sf-step--done .sf-step__number { color: var(--sf-success); }
+.sf-step__title { -unity-font-style: bold; font-size: 17px; }
+.sf-step__tool { margin-bottom: 0; }
+.sf-step__how { margin-top: 10px; margin-bottom: 8px; }
+.sf-help__title { -unity-font-style: bold; color: var(--sf-primary); margin-top: 10px; margin-bottom: 0; }
+
+/* ---------- tool tray ---------- */
+.sf-tray {
+    width: 170px;
+    flex-shrink: 0;
+    padding-top: var(--sf-space-4); padding-right: 10px; padding-left: 10px;
+    background-color: var(--sf-surface);
+    border-left-width: 1px;
+    border-color: var(--sf-border);
+}
+.sf-tool {
+    min-height: 168px;
+    margin-bottom: 12px;
+    padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px;
+    background-color: var(--sf-surface-alt);
+    border-width: 2px;
+    border-color: var(--sf-border);
+    border-radius: var(--sf-radius-md);
+}
+.sf-tool:hover { border-color: var(--sf-text); }
+.sf-tool--needed { border-color: var(--sf-warning); border-width: 3px; padding-top: 3px; padding-right: 3px; padding-bottom: 3px; padding-left: 3px; }
+.sf-tool--empty { background-color: rgba(0, 0, 0, 0); }
+.sf-tool__picture { height: 84px; }
+.sf-tool__name { -unity-font-style: bold; font-size: 15px; white-space: normal; -unity-text-align: middle-center; margin-top: 4px; }
+.sf-tool__with { font-size: 13px; white-space: normal; -unity-text-align: middle-center; color: var(--sf-text-muted); }
+.sf-tool__state { font-size: 14px; white-space: normal; -unity-text-align: middle-center; color: var(--sf-warning); -unity-font-style: bold; }
+.sf-tool--empty .sf-tool__state { position: absolute; left: 4px; right: 4px; top: 60px; color: var(--sf-text-muted); -unity-font-style: normal; }
+
+/* ---------- names beside the organ ---------- */
+.sf-name {
+    position: absolute;
+    max-width: 180px;
+    padding-top: 3px; padding-right: 8px; padding-bottom: 3px; padding-left: 8px;
+    margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;
+    background-color: rgb(246, 247, 249);
+    color: rgb(20, 23, 28);
+    border-width: 1px;
+    border-color: rgb(20, 23, 28);
+    font-size: 15px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.sf-name__line { position: absolute; height: 2px; transform-origin: 0 0; background-color: rgb(246, 247, 249); }
+.sf-name__dot { position: absolute; width: 10px; height: 10px; translate: -5px -5px; border-radius: 5px; border-width: 1px; border-color: rgb(20, 23, 28); background-color: rgb(246, 247, 249); }
+.sf-name.sf-target { background-color: rgb(26, 217, 255); -unity-font-style: bold; font-size: 16px; }
+.sf-name__line.sf-target { height: 3px; background-color: rgb(26, 217, 255); }
+.sf-name__dot.sf-target { width: 16px; height: 16px; translate: -8px -8px; border-radius: 8px; background-color: rgb(26, 217, 255); }
 
 .sf-banners { position: absolute; top: var(--sf-space-3); left: var(--sf-space-3); right: var(--sf-space-3); }
 .sf-banner {
@@ -87,6 +162,7 @@
     flex-direction: row;
     align-items: center;
     height: 56px;
+    flex-shrink: 0;
     padding-top: 0; padding-right: var(--sf-space-4); padding-bottom: 0; padding-left: var(--sf-space-4);
     background-color: var(--sf-surface);
     border-top-width: 1px;

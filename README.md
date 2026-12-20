@@ -12,7 +12,8 @@ and reach the user through a desktop app that installs, launches and records the
 
 ## Simulations
 
-Six procedures, all version **0.2.0**. Each has numbered instructions, a highlighted tool and target, mistake
+Six procedures, all version **0.2.0**. Numbered steps are on the left; a labelled tool tray and "How to use" are on the right.
+Each step names the tool and where it goes. There is also mistake
 feedback, part names that can be switched on or off, and layers that can be hidden to see inside.
 
 | Simulation | Package | Steps |
@@ -28,11 +29,11 @@ feedback, part names that can be switched on or off, and layers that can be hidd
 
 | IV cannulation | Suturing |
 |---|---|
-| ![IV cannulation running](Project%20Info/images/demo-iv-runtime.png) | ![Suturing running](Project%20Info/images/demo-suturing-runtime.png) |
+| ![IV cannulation running](Project%20Info/images/sim-iv.png) | ![Suturing running](Project%20Info/images/sim-suturing.png) |
 | **Lumbar puncture** | **Laparoscopic cholecystectomy** |
-| ![Lumbar puncture running](Project%20Info/images/demo-lumbar-puncture-runtime.png) | ![Laparoscopic cholecystectomy running](Project%20Info/images/demo-lap-chole-runtime.png) |
+| ![Lumbar puncture running](Project%20Info/images/sim-lumbar-puncture.png) | ![Laparoscopic cholecystectomy running](Project%20Info/images/sim-lap-chole.png) |
 | **Molar root canal** | **Incisor root canal** |
-| ![Molar root canal running](Project%20Info/images/demo-molar-runtime.png) | ![Incisor root canal running](Project%20Info/images/demo-incisor-runtime.png) |
+| ![Molar root canal running](Project%20Info/images/sim-molar.png) | ![Incisor root canal running](Project%20Info/images/sim-incisor.png) |
 
 ### Blender models
 

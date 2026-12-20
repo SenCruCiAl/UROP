@@ -1,6 +1,6 @@
 {
   "name": "@surgiflow/desktop",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "SurgiFlow desktop local services (Unity launcher, IPC, package cache, sync) + thin Electron shell",

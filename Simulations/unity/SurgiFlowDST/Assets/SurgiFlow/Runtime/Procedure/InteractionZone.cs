@@ -77,11 +77,12 @@ namespace SurgiFlow.Runtime.Procedure
             foreach (var kv in s_tips)
             {
                 var tip = kv.Key;
-                if (tip == null || !tip.enabled) continue;
+                if (tip == null) continue;
                 Vector3 p = tip.transform.position;
                 float r = tip.bounds.extents.x * 1000f / (modelRoot != null ? modelRoot.lossyScale.x : 1f);
                 Vector3 mm = Local(p) * 1000f;
-                bool inside = (_col.ClosestPoint(mm) - mm).sqrMagnitude <= r * r; // ClosestPoint returns the point itself when it is inside
+                // A lifted tool has its tip switched off: it is out, wherever it passes.
+                bool inside = tip.enabled && (_col.ClosestPoint(mm) - mm).sqrMagnitude <= r * r; // ClosestPoint returns the point itself when it is inside
                 if (inside && !_primed) _inside[tip] = (Local(p), 0f); // a tip that starts inside is not the trainee's doing: no event
                 else if (inside) Stay(tip, kv.Value);
                 else if (_inside.ContainsKey(tip)) _gone.Add(tip);
@@ -105,7 +106,7 @@ namespace SurgiFlow.Runtime.Procedure
 
         void Leave(Collider other)
         {
-            // shortcut: a tip destroyed or disabled while inside never gets an exit event; fine while tips live for the whole session.
+            // shortcut: a tip destroyed while inside never gets an exit event; fine while tips live for the whole session.
             if (!_inside.TryGetValue(other, out var s)) return;
             _inside.Remove(other);
             if (string.IsNullOrEmpty(exitEvent) || !s_tips.TryGetValue(other, out string id)) return;

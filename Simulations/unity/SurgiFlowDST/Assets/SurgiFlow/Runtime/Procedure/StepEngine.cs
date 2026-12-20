@@ -91,9 +91,13 @@ namespace SurgiFlow.Runtime.Procedure
             }
 
             var s = CurrentStep;
-            if (s != null && s.CompleteEvent == name) CompleteStep("event");
+            if (s != null && s.CompleteEvent == name && UsesInstrument(s, data)) CompleteStep("event");
             return true;
         }
+
+        /// <summary>False when the event names an instrument the step does not list: the wrong tool does not complete a step.</summary>
+        static bool UsesInstrument(StepDef s, Dictionary<string, string> data) =>
+            s.Instruments.Length == 0 || !data.TryGetValue("instrument", out string raw) || Array.IndexOf(s.Instruments, JsonRaw.Unquote(raw)) >= 0;
 
         void EnsureStarted()
         {

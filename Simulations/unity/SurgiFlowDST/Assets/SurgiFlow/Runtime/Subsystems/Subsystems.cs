@@ -7,8 +7,9 @@ using UnityEngine.UIElements;
 
 namespace SurgiFlow.Runtime.Subsystems
 {
-    /// <summary>The contextual panels the session shell can show, one at a time.</summary>
-    public enum ContextPanel { View, Anatomy, Tools, Settings }
+    /// <summary>The panels the session shell can show: Steps always on the left, one of the others at a time on the right.
+    /// Help says how to use the simulation.</summary>
+    public enum ContextPanel { View, Anatomy, Help, Settings, Steps }
 
     /// <summary>Procedure-specific logic (e.g. endodontic access). Main thread only.</summary>
     public interface IProcedureModule
