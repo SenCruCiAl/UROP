@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
@@ -18,6 +18,16 @@ export function LoginPage() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (!busy) return;
+    const t = setTimeout(() => setSlow(true), 4000);
+    return () => {
+      clearTimeout(t);
+      setSlow(false);
+    };
+  }, [busy]);
 
   if (user) return <Navigate to={from} replace />;
 
@@ -52,6 +62,11 @@ export function LoginPage() {
             {failure && (
               <Banner tone="critical" title="Sign-in failed">
                 {failure}
+              </Banner>
+            )}
+            {slow && (
+              <Banner tone="info" title="Waking up the server">
+                The first sign-in after a quiet period can take about a minute. Please keep this window open.
               </Banner>
             )}
             <TextField

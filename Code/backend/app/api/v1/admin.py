@@ -5,10 +5,12 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import select, text
 
 from app.core.audit import audit
+from app.core.config import get_settings
 from app.core.deps import AdminUser, DbDep
 from app.core.ratelimit import get_redis
 from app.db.models import AuditLog, UsageDaily, User
 from app.schemas.admin import AuditOut, UsageOut, UserOut, UserPatch
+from app.services import maintenance
 from app.services.auth import revoke_user_tokens
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -59,7 +61,9 @@ def audit_log(
 
 @router.get("/usage", response_model=list[UsageOut])
 def usage(db: DbDep, admin: AdminUser, since: date | None = None):
-    """Aggregated by the worker every 15 min. Counts and durations only."""
+    """Aggregated by the worker every 15 min, or here when there is no worker. Counts and durations only."""
+    if not get_settings().redis_url:
+        maintenance.aggregate_usage(db, days=90)
     stmt = select(UsageDaily).where(UsageDaily.org_id == admin.org_id)
     if since:
         stmt = stmt.where(UsageDaily.day >= since)
@@ -83,8 +87,11 @@ def system(db: DbDep, admin: AdminUser):
             raise RuntimeError("no workers")
         return {"workers": sorted(replies)}
 
+    checks = {"database": _check(lambda: db.execute(text("SELECT 1")) and None)}
+    if not get_settings().redis_url:
+        return checks
     return {
-        "database": _check(lambda: db.execute(text("SELECT 1")) and None),
+        **checks,
         "redis": _check(lambda: get_redis().ping() and None),
         "workers": _check(workers),
     }

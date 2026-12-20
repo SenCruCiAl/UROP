@@ -1,3 +1,4 @@
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -13,6 +14,8 @@ class Settings(BaseSettings):
 
     environment: str = "dev"
     database_url: str = "postgresql+psycopg://surgiflow@localhost:5432/surgiflow"
+    # Empty = single small server without Redis or a worker (free hosting): login limits are kept in memory, package
+    # upload is off, and packages are published straight to the database with scripts.publish_cloud.
     redis_url: str = "redis://localhost:6379/0"
 
     jwt_secret: SecretStr
@@ -40,6 +43,12 @@ class Settings(BaseSettings):
     app_releases: dict[str, AppLatestOut] = {
         "win32-x64/stable": AppLatestOut(version="0.1.0", min_supported="0.1.0"),
     }
+
+    @field_validator("database_url")
+    @classmethod
+    def _psycopg_url(cls, v: str) -> str:
+        # Hosts hand out postgres:// or postgresql://; SQLAlchemy needs the psycopg driver named in the scheme.
+        return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", v.strip())
 
     @field_validator("jwt_secret")
     @classmethod

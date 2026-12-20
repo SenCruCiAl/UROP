@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.core.audit import audit
+from app.core.config import get_settings
 from app.core.deps import ContentManager, DbDep, SettingsDep
 from app.db.models import Simulation, SimulationVersion, utcnow
 from app.schemas.catalogue import SimulationCreate, SimulationPatch, VersionOut
@@ -20,6 +21,8 @@ IngestQueue = Callable[[uuid.UUID, Path], None]
 
 def get_ingest_queue() -> IngestQueue:
     """Overridden in tests to run the ingest synchronously without Celery."""
+    if not get_settings().redis_url:
+        raise HTTPException(503, "uploads are off on this server; publish with scripts.publish_cloud")
     from app.worker.tasks import ingest_package
 
     return lambda version_id, path: ingest_package.delay(str(version_id), str(path))

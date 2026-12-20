@@ -20,8 +20,8 @@ Simulations/unity/SurgiFlowDST/Assets/SurgiFlow/Runtime/   Unity side: IPC clien
   (one token per launch, never on the command line, never logged).
 - First frame from Unity MUST be `hello` with the token. Shell compares in constant time; any other first frame,
   a wrong token, or no hello within 10 s -> close **that socket only** (any local process can connect, so a bad peer
-  must not be able to end a session). If no valid hello arrives within 10 s of launch, or the runtime exits before one,
-  report `handshake_failed` and kill the process. (Changed 2026-11-18, security pass.)
+  must not be able to end a session). If no valid hello arrives within 60 s of launch, or the runtime exits before one,
+  report `handshake_failed` and kill the process. (Changed 2026-11-18, security pass; 10 s -> 60 s on 2026-12-16, cold starts on slower PCs.)
 - Every frame: `{ "type": string, "seq": int (per-sender, monotonic), ... }`.
 
 Unity -> shell
@@ -51,7 +51,7 @@ symlink/junction between root and folder; otherwise Unity sends `error {code: "p
 loads nothing. A release player without `-sf-package-root` refuses every package; Editor/development builds skip the check.
 (S4-12, 2026-12-03. Still open: welcome does not prove the shell knows the token.)
 
-Crash rules (shell): process exits with no `ended`, or no heartbeat for 5 s -> session `interrupted` (the shell records
+Crash rules (shell): process exits with no `ended`, or no heartbeat for 5 s once `state: running` was received (60 s before that, loading blocks Unity) -> session `interrupted` (the shell records
 `end: interrupted` in its outbox at once); keep last checkpoint. Offer "Resume from last checkpoint" or "End session".
 Resume never reuses the crashed id: the UI creates a NEW session with `POST /sessions {..., resumedFromSessionId: <crashed id>}`
 and launches it with `resumeFromSessionId`; the shell sends the crashed session's checkpoint as `welcome.resumeFrom` for
@@ -101,7 +101,7 @@ A package = one folder (or zip of it) with `manifest.json` at the root. Schema: 
 | GET /app/latest?platform=&channel= | public desktop update check -> {version, minSupported, notesUrl}; platform = `<process.platform>-<arch>` (e.g. win32-x64), channel defaults to `stable`; 404 if none configured |
 | GET /admin/users, PATCH /admin/users/{id} | admin only |
 | GET /admin/audit | audit log, admin only |
-| GET /admin/system | health of db, redis, workers |
+| GET /admin/system | health of db, redis, workers (only db on a server without Redis) |
 | GET /admin/usage | session counts/durations per simulation (no scores), admin only |
 | /content/* | upload + publish package versions, content_manager only |
 

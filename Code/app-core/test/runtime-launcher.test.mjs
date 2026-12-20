@@ -15,7 +15,7 @@ const sim = { id: 'endo.molar', version: '1.0.0', packageDir: 'C:/pkg', entry: {
 function launcher(dir, mode, opts = {}) {
   const l = new RuntimeLauncher({
     runtimePath: process.execPath, runtimeArgs: [FAKE, mode], dataDir: dir,
-    heartbeatTimeoutMs: 400, helloTimeoutMs: 2000, terminateGraceMs: 300, ...opts,
+    heartbeatTimeoutMs: 400, startupTimeoutMs: 2000, terminateGraceMs: 300, ...opts,
   });
   const events = [];
   l.on('event', (e) => events.push(e));
@@ -94,6 +94,15 @@ test('heartbeat loss -> process killed and crashed', async (t) => {
   const crashed = await until(l, 'crashed');
   assert.equal(crashed.hasCheckpoint, false);
   assert.equal(l.isActive, false);
+});
+
+test('silence while loading is not a crash (slow PC, first start)', async (t) => {
+  const dir = await tmpDir(t);
+  const { l, events } = launcher(dir, 'slowload'); // silent for longer than heartbeatTimeoutMs before 'running'
+  await l.launch({ sessionId: 's9', simulation: sim });
+  await once(l, 'exit');
+  assert.equal(events.find((e) => e.type === 'ended')?.status, 'completed');
+  assert.ok(!events.some((e) => e.type === 'crashed'));
 });
 
 test('resume without checkpoint is refused', async (t) => {

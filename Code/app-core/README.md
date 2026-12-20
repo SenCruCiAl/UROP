@@ -6,7 +6,7 @@ Local application services (plain Node, zero runtime dependencies) plus a thin E
 ```
 src/
   ipc-server.mjs        127.0.0.1 TCP, NDJSON (1 MiB/line), hello+token handshake (timingSafeEqual, 10 s), seq tracking
-  runtime-launcher.mjs  spawns Unity (-sf-ipc-port, token in env only), welcome, 5 s heartbeat watchdog,
+  runtime-launcher.mjs  spawns Unity (-sf-ipc-port, token in env only), welcome, 5 s heartbeat watchdog (60 s until running),
                         crash -> {type:'crashed',hasCheckpoint}, atomic checkpoint file, resume, pause/resume/terminate
   package-cache.mjs     <cache>/objects/<sha256>, Ed25519 manifest signature, path rules, unlisted files,
                         incremental plan, atomic install (staging + rename), list/remove, offline verify
@@ -74,7 +74,7 @@ depends on Electron.
 ## Behaviour notes
 
 - Token: 32 random bytes hex per launch, only in the child env `SURGIFLOW_IPC_TOKEN`; never argv, never logged.
-- Crash = process exit without `ended`, or no heartbeat for 5 s (process is then killed). The session stays
+- Crash = process exit without `ended`, or no heartbeat for 5 s while running, 60 s while starting (process is then killed). The session stays
   interrupted; `session.launch({resume:true})` relaunches with the saved checkpoint as `resumeFrom`;
   `session.terminate()` after a crash records the end as `interrupted`, never `completed`.
 - A user/shell terminate where the runtime dies without `ended` is reported as `ended/aborted`.
